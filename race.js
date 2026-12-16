@@ -1,5 +1,5 @@
 export const INTRO = 4;
-export const RUN = 75;
+export const RUN = 33;
 export const FINISH = INTRO + RUN;
 export const END = FINISH + 5;
 export const SPEED = 108;
@@ -9,22 +9,29 @@ export const clamp = n => Math.min(1, Math.max(0, n));
 
 // Times are measured at the runner, so resizing the screen never shifts a collision.
 const course = [
-  [3,'pool'], [6.3,'sit'], [9,'run'], [11.8,'leap'], [14.5,'pool'],
-  [17.2,'ride'], [19.9,'sit'], [21.7,'pool'], [24,'leap'], [26,'run'],
-  [28.2,'ride'], [30.5,'leap'], [32.1,'pool'], [34,'run'], [36.2,'sit'],
-  [38,'leap'], [40.7,'ride'], [43,'pool'], [44.6,'run'], [46.3,'leap'],
-  [48,'pool'], [49.5,'sit'], [51.8,'ride'], [54,'leap'], [55.5,'run'],
-  [57.3,'pool'], [59.1,'leap'], [61.6,'ride'], [63.6,'run'], [65.3,'leap'],
-  [66.9,'pool'], [68.5,'sit'], [70.8,'ride'], [72.8,'pool']
+  [3,'pool'], [5,'sit','ginger'], [7.3,'ride','cap'],
+  [9.25,'leap','black'], [11,'double'], [13.1,'ride','tiger'],
+  [14.9,'run','snow'], [16.4,'pool'], [18.5,'ride','braid'],
+  [20.35,'leap','gold'], [22,'sit','patched'], [24.1,'ride','deer'],
+  [25.9,'double'], [27.4,'run','slate'], [29.5,'ride','beard'],
+  [31.25,'leap','snow']
 ];
 
 export function newRace(random = Math.random) {
+  const obstacles=course.map(([at,type,look])=>({
+    at:at+INTRO, type, look, crash:type==='ride' && random()<.25,
+    hit:false, splashed:false, bumpedAt:null
+  }));
+  // Keep the 25% puddle roll independent. Allocate tricks and the optional
+  // chase only to riders who are still on their scooters.
+  const riders=obstacles.filter(o=>o.type==='ride'&&!o.crash);
+  const pick=()=>riders.splice(Math.floor(random()*riders.length),1)[0];
+  if(riders.length) pick().wheelie=true;
+  if(riders.length>1 && random()<.65) pick().chase=true;
+  if(riders.length>1 && random()<.45) pick().wheelie=true;
   return {
     time:0, lives:3, action:null, impact:null, pending:null,
-    obstacles:course.map(([at,type])=>({
-      at:at+INTRO, type, crash:type==='ride' && random()<.25,
-      hit:false, splashed:false
-    }))
+    obstacles
   };
 }
 
@@ -48,15 +55,17 @@ export function height(state) {
 
 export function obstacle(item, time) {
   const until=item.at-time;
-  let speed = {pool:SPEED, sit:SPEED, ride:172, run:160, leap:164}[item.type];
+  const speed = {pool:SPEED, double:SPEED, sit:SPEED, ride:172, run:160, leap:164}[item.type];
   const fall=1.28-until;
   const crashed=item.crash && fall>=0;
   let offset=until*speed;
   if (item.crash) offset=until*SPEED + Math.max(0,-fall)*(speed-SPEED);
-  const air=item.type==='leap' ? 43*Math.sin(Math.PI*clamp((.59-until)/1.18)) : 0;
-  const clearance=crashed?19:({pool:4,sit:21,run:17,ride:43,leap:100})[item.type];
-  const radius=crashed?22:({pool:20,sit:12,run:15,ride:14,leap:15})[item.type];
-  return {until,offset,fall,crashed,air,clearance,radius};
+  const overhead=item.type==='leap'||!!item.wheelie;
+  const air=overhead ? 43*Math.sin(Math.PI*clamp((.78-until)/1.38)) : 0;
+  const tilt=item.wheelie ? .52*clamp((1.06-until)/.32)*clamp((until+.74)/.35) : 0;
+  const clearance=crashed?19:({pool:4,double:4,sit:21,run:17,ride:43,leap:100})[item.type];
+  const radius=crashed?22:({pool:20,double:32,sit:12,run:15,ride:14,leap:15})[item.type];
+  return {until,offset,fall,crashed,air,clearance,radius,overhead,tilt};
 }
 
 export function travel(time) {
@@ -78,16 +87,26 @@ function tick(state, dt, fx) {
     state.pending=null;
   }
   for(const item of state.obstacles) {
-    if(item.hit || Math.abs(item.at-now)>2) continue;
-    const {offset,crashed,clearance,radius}=obstacle(item,now);
+    if(item.hit || item.bumpedAt!==null || Math.abs(item.at-now)>2) continue;
+    if(item.chase){
+      if(prev<item.at-.95 && now>=item.at-.95) fx('bark');
+      continue;
+    }
+    const {offset,crashed,overhead,clearance,radius}=obstacle(item,now);
     if(crashed && !item.splashed) {
       item.splashed=true;
       fx('splash');
     }
     if(Math.abs(offset)>radius) continue;
-    if(item.type==='leap' ? state.action?.kind==='slide' : height(state)>=clearance) continue;
+    const slide=state.action?.kind==='slide';
+    if(slide && (item.type==='sit'||crashed)){
+      item.bumpedAt=now;
+      fx(crashed?'splash':'bounce');
+      continue;
+    }
+    if(overhead ? slide : height(state)>=clearance) continue;
     item.hit=true;
-    state.impact={time:now, pool:item.type==='pool'||crashed};
+    state.impact={time:now, pool:item.type==='pool'||item.type==='double'||crashed};
     if(state.lives) {
       state.lives--;
       fx('hurt');

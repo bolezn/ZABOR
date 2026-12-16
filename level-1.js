@@ -9,8 +9,8 @@ export function startLevelOne({ stage, exit, fx }) {
     <div id="lives" role="status"><canvas></canvas></div>
     <div id="distance"><canvas></canvas></div>
     <div id="actions">
-      <button id="slide"><kbd>↓</kbd> Подкат</button>
-      <button id="jump"><kbd>↑</kbd> Прыжок</button>
+      <button id="slide">Подкат</button>
+      <button id="jump">Прыжок</button>
     </div>
     <div id="panel" hidden>
       <h2><canvas></canvas></h2>

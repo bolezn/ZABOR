@@ -1,19 +1,8 @@
 import { pixelCanvas } from './pixel.js';
 import { town } from './town.js';
-import { runner, dog, scooter, puddle, splash } from './runners.js';
+import { runner, defeat, dog, scooter, puddle, splash } from './runners.js';
 import { ink, letters, shelter, bus, DOOR, light } from './street-art.js';
 import { INTRO, FINISH, RUN, SPEED, height, travel, obstacle, clamp } from './race.js';
-
-const arrow=['....##....','...####...','..######..','.########.','##########','...####...','...####...','...####...'];
-
-function hint(p,x,y,down,t,until) {
-  const shape=down?[...arrow].reverse():arrow;
-  const scale=until<=.62?2:1;
-  const a=Math.round(x)-5*scale,b=Math.round(y)+Math.round(Math.sin(t*8)*1.5)-8*(scale-1);
-  for(let i=-scale;i<=scale;i+=scale) for(let j=-scale;j<=scale;j+=scale)
-    p.sprite(shape,{'#':ink},a+i,b+j,scale);
-  p.sprite(shape,{'#':down?'#6ef9ff':'#ffdf40'},a,b,scale);
-}
 
 const heart=['..###..###..','.#####.####.','############','############','.##########.','..########..','...######...','....####....','.....##.....'];
 export function hearts(p,lives) {
@@ -43,26 +32,66 @@ export function progress(p,time){
   for(const a of [1,8]) r(ink,n+a,11,2,1);
 }
 
-function obstacles(p,state,hero,g,preview){
+function pursuit(p,item,hero,g,t,until,offset){
+  const turn=.68-until;
+  const w=p.canvas.width;
+  const run=Math.max(0,turn);
+  const sprint=Math.max(w,350)*(run-.1*(1-Math.exp(-10*run)));
+  const difference=turn<0 ? offset : 117+sprint;
+  const riderX=hero+difference;
+  const dogX=turn<0 ? -25+(hero+82)*clamp((turn+.72)/.72) : hero+57+sprint;
+  if(dogX>w+30 || riderX>w+45 && turn<-.72) return;
+  const y=g-15;
+  p.ctx.save();
+  p.ctx.translate(Math.round(riderX),y);
+  p.ctx.scale(turn<0?1:-1,1);
+  p.oval('#39263770',0,1,16,3);
+  scooter(p,0,0,t,-1,item.look);
+  p.ctx.restore();
+  if(turn<-.72) return;
+  p.ctx.save();
+  p.ctx.translate(Math.round(dogX),y);
+  p.ctx.scale(-1,1);
+  p.oval('#39263770',0,1,15,3);
+  dog(p,0,0,'run',t*1.35,0,'ginger',until);
+  p.ctx.restore();
+}
+
+function obstacles(p,state,hero,g){
   const t=state.time;
   for(const item of state.obstacles){
-    const {offset,crashed,air,until,fall}=obstacle(item,t);
-    const x=Math.round(hero+offset);
+    const {offset,crashed,air,until,fall,tilt}=obstacle(item,t);
+    if(item.chase){
+      pursuit(p,item,hero,g,t,until,offset);
+      continue;
+    }
+    const bump=item.bumpedAt===null?0:clamp((t-item.bumpedAt)/.64);
+    const x=Math.round(hero+offset+42*Math.sin(bump*Math.PI));
     const poolX=hero+until*SPEED;
     if(item.crash && poolX<p.canvas.width+30 && poolX>-36)
       puddle(p,poolX,g,t);
     if(x < -45 || x > p.canvas.width+45) continue;
-    if(item.type!=='pool') p.oval('#39263770',x,g+1,16,3);
-    if(item.type==='pool') puddle(p,x,g,t);
-    else if(item.type==='ride') {
-      scooter(p,x,g,t,item.crash?fall:-1);
-      if(crashed) splash(p,x,g,fall);
-    } else dog(p,x,g,item.type,t,air);
-    if(!preview && until<1.6 && until>.15){
-      const down=item.type==='leap';
-      const h=down?39+air:item.type==='ride'&&!crashed?64:item.type==='pool'?22:41;
-      hint(p,x,g-h,down,t,until);
+    if(item.type==='pool'||item.type==='double'){
+      if(item.type==='double'){
+        puddle(p,x-19,g-1,t,16);
+        puddle(p,x+19,g+1,t+1,16);
+      } else puddle(p,x,g,t);
+      continue;
     }
+    const y=g-23*bump;
+    const lift=32*Math.sin(bump*Math.PI);
+    p.oval('#39263770',x,y+1,16,3);
+    if(item.type==='ride') {
+      p.ctx.save();
+      p.ctx.translate(x,Math.round(y-air-lift));
+      p.ctx.translate(12,-4);
+      p.ctx.rotate(tilt+.45*Math.sin(bump*Math.PI));
+      p.ctx.translate(-12,4);
+      scooter(p,0,0,t,item.crash?fall:-1,item.look);
+      p.ctx.restore();
+      if(crashed) splash(p,poolX,g,fall);
+      if(bump) splash(p,poolX,g,t-item.bumpedAt);
+    } else dog(p,x,y,bump?'run':item.type,t,air+lift,item.look,until);
   }
 }
 
@@ -97,15 +126,24 @@ export function makeScene(canvas,preview=false) {
         (approach+departure)/11,!!state.lives&&end>1.86);
       if(!state.lives) puddle(p,stop,g,t);
     }
-    obstacles(p,state,hero,g,preview);
+    obstacles(p,state,hero,g);
 
     const boarding=state.lives?clamp((end-1.04)/.84):0;
-    const knee=!state.lives&&end>1.1;
-    const x=hero-40*(1-clamp(t/2.5))+(goal-hero)*clamp(end/1.1);
+    const losing=!state.lives&&end>=.64;
+    const arrival=state.lives?clamp(end/1.1):1-(1-clamp(end/1.1))**1.65;
+    const x=hero-40*(1-clamp(t/2.5))+(goal-hero)*arrival;
     const y=g-height(state)-boarding*43;
     const since=t-(state.impact?.time??-10);
-    if(boarding<1) {
-      const pose=knee?'kneel':t<2.86||end>0?'walk':state.action?.kind??'run';
+    if(losing) {
+      p.oval('#34203b88',x,g+1,15,3);
+      defeat(p,x,g,end);
+      splash(p,x,g,end-2.03);
+      if(end>2.18 && end<3.12){
+        const radius=Math.round(5+18*(end-2.18));
+        for(const side of [-1,1]) p.rect('#9df5ff',x+side*radius-3,g+3,6);
+      }
+    } else if(boarding<1) {
+      const pose=t<2.86||end>0?'walk':state.action?.kind??'run';
       if(boarding<.6) p.oval('#34203b88',x,g+1,Math.round(14*(1-boarding)),3);
       if(since<.6 && Math.floor(since*12)%2) p.ctx.globalAlpha=.48;
       if(boarding>0){
@@ -123,7 +161,6 @@ export function makeScene(canvas,preview=false) {
         letters(p,'!',x+7,g-67,ink,2);
       }
     }
-    if(knee) splash(p,x,g,end-1.1);
     if(state.impact?.pool) splash(p,x,g,since);
     if(since<.22){
       p.rect('#ec202933',0,0,w,h);

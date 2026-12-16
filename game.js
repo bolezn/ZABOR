@@ -10,6 +10,28 @@ const pageSize = 6, lastPage = Math.ceil(levels.length / pageSize) - 1;
 let page = 0, messageTimer, disposeLevel, chosen, previewing, audible = true;
 try { audible = localStorage.getItem('zabor-audio') !== 'off'; } catch {}
 
+const completed = new Set();
+const progressKey = id => 'zabor-completed-' + id;
+try {
+  for (const { id } of levels) {
+    if (localStorage.getItem(progressKey(id)) === '1') completed.add(id);
+  }
+} catch {}
+
+function unlocked(level) {
+  return !!level.start && (level.requires == null || completed.has(level.requires));
+}
+
+function complete(id) {
+  if (completed.has(id)) return;
+  completed.add(id);
+  try { localStorage.setItem(progressKey(id), '1'); } catch {}
+  renderPage(page);
+  const next = levels.find(level => level.requires === id && unlocked(level));
+  if (next) chosen = next.id;
+  return next?.id;
+}
+
 function fx(event) { if (audible) play(event); }
 
 function notice(message = '') {
@@ -26,7 +48,8 @@ function exit() {
   background(true);
   menu.hidden = false;
   document.title = 'ZABOR — Выбор уровня';
-  chosen?.focus({ preventScroll: true });
+  const focus = grid.querySelector('[data-id="' + chosen + '"]') ?? grid.firstElementChild;
+  focus?.focus({ preventScroll: true });
   fx('back');
 }
 
@@ -40,10 +63,10 @@ function clearPreview(){
 function enter(level, button) {
   if(button!==previewing) clearPreview();
   grid.querySelector('.shake')?.classList.remove('shake');
-  if (!level.start) {
+  if (!unlocked(level)) {
     void button.offsetWidth;
     button.classList.add('shake');
-    notice('Уровень ' + level.id + ' закрыт');
+    notice(level.requires ? 'Сначала пройди уровень ' + level.requires : 'Уровень ' + level.id + ' закрыт');
     fx('locked');
     return;
   }
@@ -65,14 +88,14 @@ function enter(level, button) {
     fx('move');
     return;
   }
-  chosen = button;
+  chosen = level.id;
   clearPreview();
   background(false);
   menu.hidden = true;
   stage.hidden = false;
   document.title = 'ZABOR — Уровень ' + level.id;
   fx('start');
-  disposeLevel = level.start({ stage, exit, fx, notice });
+  disposeLevel = level.start({ stage, exit, fx, notice, complete: () => complete(level.id) });
 }
 
 function renderPage(number) {
@@ -82,7 +105,8 @@ function renderPage(number) {
   for (const level of levels.slice(page * pageSize, (page + 1) * pageSize)) {
     const button = document.createElement('button');
     const art = document.createElement('canvas');
-    const enabled = !!level.start;
+    const enabled = unlocked(level);
+    button.dataset.id = level.id;
     button.className = enabled ? 'playable' : 'locked';
     button.setAttribute('aria-label', 'Уровень ' + level.id + (enabled ? '' : ', закрыт'));
     button.setAttribute('aria-disabled', !enabled);

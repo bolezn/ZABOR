@@ -3,7 +3,7 @@ import { caption, icon } from './art.js';
 import { makeScene, hearts, progress } from './route.js';
 import { newRace, advance, act, FINISH, END } from './race.js';
 
-export function startLevelOne({ stage, exit, fx }) {
+export function startLevelOne({ stage, exit, fx, complete }) {
   stage.innerHTML = `
     <canvas id="race" aria-label="Погоня за автобусом № 34"></canvas>
     <div id="lives" role="status"><canvas></canvas></div>
@@ -14,6 +14,7 @@ export function startLevelOne({ stage, exit, fx }) {
     </div>
     <div id="panel" hidden>
       <h2><canvas></canvas></h2>
+      <p id="unlocked" role="status" hidden></p>
       <div>
         <button id="continue">Продолжить</button>
         <button id="restart">Заново</button>
@@ -57,6 +58,9 @@ export function startLevelOne({ stage, exit, fx }) {
     panel.classList.toggle('finished',finished);
     panel.querySelector('h2').setAttribute('aria-label',title);
     caption(panel.querySelector('canvas'),title);
+    const next = finished && state.lives > 0 && complete();
+    get('unlocked').hidden = !next;
+    if (next) get('unlocked').textContent = 'Уровень ' + next + ' открыт!';
     get('continue').hidden=finished;
     pause.hidden=true;
     get(finished?'restart':'continue').focus({preventScroll:true});

@@ -30,8 +30,8 @@ function exit() {
 }
 
 function enter(level, button) {
+  grid.querySelector('.shake')?.classList.remove('shake');
   if (!level.start) {
-    button.classList.remove('shake');
     void button.offsetWidth;
     button.classList.add('shake');
     notice('Уровень ' + level.id + ' закрыт');

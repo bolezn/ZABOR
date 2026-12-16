@@ -135,7 +135,7 @@ export function flag(p,{ cx,ground,scale,flag },t) {
     const shade=Math.cos(x*.195-t*3.1)<-.2;
     for(let y=0;y<20;y++){
       const canton=x<16 && y<11;
-      const stripes=Math.floor(y*13/20)%2;
+      const stripes=Math.floor(y*(scale < .72 ? 7 : 13)/20)%2;
       const color=canton
         ? (x%3===y%2 && y%3===1 ? '#fff6db' : shade?'#282455':'#333b76')
         : (stripes ? shade?'#dca2a4':'#fff2dc' : shade?'#a7233c':'#e33937');

@@ -81,7 +81,7 @@ const alphabet = {
 export function caption(canvas, text) {
   const length = text.length * 14 - 3;
   const w = length + 104;
-  const { ctx, rect, sprite } = pixelCanvas(w, 22, canvas);
+  const { ctx } = pixelCanvas(w, 22, canvas);
   const mask = pixelCanvas(w,22);
   [...text].forEach((ch,i) => {
     alphabet[ch]?.forEach((bits,y) => {
@@ -159,6 +159,7 @@ export function levelPlate(canvas, id, available) {
   const label = String(id);
   const size = label.length < 3 ? 3 : 2;
   let x = Math.round((72 - (label.length*6-1)*size)/2);
+  if (!available && label.length>1) x -= 6;
   const y = Math.floor((41 - 7*size)/2);
   for (const digit of label) {
     const rows = digits[digit];

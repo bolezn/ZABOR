@@ -14,9 +14,11 @@ function layout(canvas) {
   const sunX=Math.round(w*(.839-.045*narrow));
   const sunY=horizon-radius-10;
   const ground=Math.round(h*(.79+.046*narrow));
-  const scale=Math.min(1,Math.max(.57,(ratio-.65)*.7+.39),w/430);
-  const cx=Math.round(w*(.134+.056*narrow));
-  const shore=Math.round(w*(.438+.025*narrow));
+  // Portrait stacks the tower under the grid. In landscape it sits beside it.
+  const portrait=ratio < .95;
+  const scale=portrait ? Math.min(1,(ground-.535*h)/176) : Math.min(1,w/460);
+  const cx=Math.round(w*(portrait ? .192 : .119));
+  const shore=Math.round(w*(.49-.027*narrow));
   return {w,h,horizon,radius,sunX,sunY,ground,narrow,scale,cx,shore};
 }
 

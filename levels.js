@@ -3,7 +3,7 @@
 import { startLevelOne } from './level-1.js';
 
 export const levels = [
-  { id: 1, start: startLevelOne },
+  { id: 1, start: startLevelOne, preview:'./route-34.gif' },
   { id: 2 },
   { id: 3 },
   { id: 4 },

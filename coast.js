@@ -25,7 +25,7 @@ function layout(canvas) {
 export function coast(canvas) {
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let scene, p, sky, land;
-  let request=0, last=0;
+  let request=0, last=0, active=true;
   function paint(t) {
     p.ctx.drawImage(sky.canvas,0,0);
     birds(p,scene,t);
@@ -44,7 +44,7 @@ export function coast(canvas) {
   }
   function refresh() {
     cancelAnimationFrame(request);
-    if(document.hidden) return;
+    if(document.hidden || !active) return;
     if(motion.matches) paint(0);
     else request=requestAnimationFrame(frame);
   }
@@ -67,4 +67,5 @@ export function coast(canvas) {
   document.addEventListener('visibilitychange',refresh);
   motion.addEventListener('change',refresh);
   resize();
+  return enabled=>{ active=enabled; refresh(); };
 }

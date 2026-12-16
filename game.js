@@ -7,7 +7,7 @@ const get = id => document.getElementById(id);
 const menu = get('menu'), grid = get('levels'), stage = get('stage');
 const pages = get('pages'), sound = get('sound'), fullscreen = get('fullscreen');
 const pageSize = 6, lastPage = Math.ceil(levels.length / pageSize) - 1;
-let page = 0, messageTimer, disposeLevel, chosen, audible = true;
+let page = 0, messageTimer, disposeLevel, chosen, previewing, audible = true;
 try { audible = localStorage.getItem('zabor-audio') !== 'off'; } catch {}
 
 function fx(event) { if (audible) play(event); }
@@ -23,13 +23,22 @@ function exit() {
   disposeLevel = undefined;
   stage.replaceChildren();
   stage.hidden = true;
+  background(true);
   menu.hidden = false;
   document.title = 'ZABOR — Выбор уровня';
   chosen?.focus({ preventScroll: true });
   fx('back');
 }
 
+function clearPreview(){
+  if(!previewing) return;
+  previewing.querySelector('.preview').remove();
+  previewing.setAttribute('aria-label',previewing.dataset.name);
+  previewing=undefined;
+}
+
 function enter(level, button) {
+  if(button!==previewing) clearPreview();
   grid.querySelector('.shake')?.classList.remove('shake');
   if (!level.start) {
     void button.offsetWidth;
@@ -38,8 +47,27 @@ function enter(level, button) {
     fx('locked');
     return;
   }
-  chosen = button;
   notice();
+  if(level.preview && !previewing) {
+    previewing=button;
+    button.dataset.name=button.getAttribute('aria-label');
+    button.setAttribute('aria-label',button.dataset.name+' — Играть');
+    const preview=document.createElement('span');
+    preview.className='preview';
+    const animation=new Image();
+    animation.alt='';
+    animation.src=level.preview;
+    const label=document.createElement('b');
+    label.textContent='▶ ИГРАТЬ';
+    preview.append(animation,label);
+    button.append(preview);
+    button.focus({preventScroll:true});
+    fx('move');
+    return;
+  }
+  chosen = button;
+  clearPreview();
+  background(false);
   menu.hidden = true;
   stage.hidden = false;
   document.title = 'ZABOR — Уровень ' + level.id;
@@ -48,6 +76,7 @@ function enter(level, button) {
 }
 
 function renderPage(number) {
+  clearPreview();
   page = number;
   grid.replaceChildren();
   for (const level of levels.slice(page * pageSize, (page + 1) * pageSize)) {
@@ -113,9 +142,10 @@ document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
   const key = event.key;
   if (!stage.hidden) {
-    if (key === 'Escape') exit();
+    if (key === 'Escape' && !stage.querySelector('#race')) exit();
     return;
   }
+  if(key==='Escape') clearPreview();
   if (key === 'PageDown') return changePage(1);
   if (key === 'PageUp') return changePage(-1);
   const buttons = [...grid.children];
@@ -141,4 +171,4 @@ icon(get('prev'),'prev');
 icon(get('next'),'next');
 paintSound();
 renderPage(0);
-coast(get('coast'));
+const background=coast(get('coast'));

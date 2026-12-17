@@ -17,8 +17,8 @@ export function hearts(p,lives) {
   }
 }
 
-export function progress(p,time){
-  const n=Math.floor(103*clamp((time-INTRO)/RUN));
+export function progress(p,time,start=INTRO,finish=FINISH){
+  const n=Math.floor(103*clamp((time-start)/(finish-start)));
   const {rect:r}=p;
   r(ink,0,4,119,6);
   r('#4d3e59',2,6,115,2);

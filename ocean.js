@@ -10,7 +10,7 @@ import { island,ending } from './island.js';
 const ease=f=>clamp(f)**2*(3-2*clamp(f));
 const laneY=n=>(n-1)*60;
 
-function seascape(p,w,h,t,horizon,scroll){
+export function seascape(p,w,h,t,horizon,scroll){
   const {rect:r,oval:o,line:l,poly:q}=p;
   const sun=Math.round(w*.69);
   r('#388dd2',0,-h,w,h*2);

@@ -4,7 +4,7 @@ import { hearts, progress } from './route.js';
 
 export function startLevel({ stage, exit, fx, complete, playNext }, {
   title, makeScene, create, advance, act, finish=Infinity, end, begin=0,
-  combat=false, drawMeter, isOver=s=>s.time>=end,
+  combat=false, flight=false, drawMeter, isOver=s=>s.time>=end,
   up='Прыжок', down='Подкат', win='УСПЕЛ!', loss='ОПОЗДАЛ!', meterStart=4
 }) {
   stage.innerHTML = `
@@ -40,6 +40,13 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
       <button id="west" aria-label="Прыгнуть влево">← A</button>
       <button id="east" aria-label="Прыгнуть вправо">D →</button>
       <button id="jump">▲ Вверх</button><button id="slide">▼ Вниз</button>`;
+  }
+  if(flight){
+    actions.className='flight';
+    actions.innerHTML=`
+      <button id="west">◀ A</button>
+      <button id="fire">Огонь</button>
+      <button id="east">D ▶</button>`;
   }
   const lifeBar=pixelCanvas(48,14,get('lives').firstChild);
   const meter=pixelCanvas(125,13,get('distance').firstChild);
@@ -101,6 +108,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
 
   function command(kind){
     if(paused || state.outcome) return;
+    if(kind==='fire') state.held=true;
     if(kind==='left'||kind==='right') state.held=kind==='left'?-1:1;
     act(state,kind,fx);
   }
@@ -115,6 +123,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   get('back').onclick=exit;
   pause.onclick=showPanel;
   function release(name){
+    if(name==='fire') state.held=false;
     if((name==='left'&&state.held===-1)||(name==='right'&&state.held===1)) state.held=0;
   }
   for(const b of actions.querySelectorAll('button')){
@@ -122,14 +131,14 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     b.onpointerdown=e=>{
       if(e.button===0) {
         e.preventDefault();
-        if(combat && e.isTrusted && !b.hasPointerCapture(e.pointerId)) b.setPointerCapture(e.pointerId);
+        if((combat||flight) && e.isTrusted && !b.hasPointerCapture(e.pointerId)) b.setPointerCapture(e.pointerId);
         command(name);
       }
     };
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>release(name);
     b.onclick=e=>{if(e.detail===0){command(name);release(name);}};
   }
-  const keys={ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
+  const keys=flight?{KeyA:'west',ArrowLeft:'west',KeyD:'east',ArrowRight:'east',Space:'fire'}:{ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
   if(combat) Object.assign(keys,{ArrowLeft:'west',KeyA:'west',ArrowRight:'east',KeyD:'east',KeyQ:'left',KeyE:'right'});
   listen(document,'keyup',e=>release(keys[e.code]));
   listen(window,'blur',()=>{state.held=0;});

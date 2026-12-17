@@ -103,7 +103,7 @@ export function makeScene(canvas){
     ctx.save();
     ctx.translate(0,Math.round(h*.57));
     seascape(p,w,h,t,-111+Math.round((1-pan)*117),scroll);
-    if(camera<365){
+    if(camera<412){
       ctx.save();
       ctx.translate(-camera,-ground);
       departure(p,t);
@@ -111,14 +111,14 @@ export function makeScene(canvas){
     }
     lanes(p,w,t);
     if(t>=35.9) island(p,beachX,w,t);
-    const reach=Math.min(355,w-anchor-36);
+    const reach=w-anchor-36;
     function traffic(front){
       for(const obj of s.hazards){
         if((obj.lane>s.lane)!==front) continue;
         const dx=(obj.at-t)*obj.speed*reach;
         const recoil=obj.type==='shot'?34*clamp((obj.at-t)/(obj.at-obj.fire)):0;
         const px=anchor+dx-recoil;
-        if(px>-80 && px<w+55 && t>11) hazard(p,obj,px,laneY(obj.lane),t);
+        if(px>-80 && px<w+85) hazard(p,obj,px,laneY(obj.lane),t);
       }
     }
     traffic(false);

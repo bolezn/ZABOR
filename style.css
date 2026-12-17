@@ -199,7 +199,7 @@ h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 
 #panel.finished { justify-content:flex-start; padding-top:20dvh; background:linear-gradient(#24183699,transparent 65%) }
 #panel h2 { width:min(76vw,78vh) }
 #panel div { display:flex; gap:2vmin; justify-content:center; flex-wrap:wrap }
-#panel #continue, #panel.finished #restart {
+#panel #continue, #panel #nextLevel, #panel.finished #nextLevel[hidden] + #restart {
   background:#ffc23c; color:#21162d; text-shadow:none;
   box-shadow:inset 0 .14em #fff5a8, inset 0 -.16em #dc792b,0 .16em #20192f;
 }

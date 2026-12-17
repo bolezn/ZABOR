@@ -142,6 +142,11 @@ export function hazard(p,h,x,y,t){
   else if(h.type==='back'||h.type==='swim') gator(p,t,h.type==='swim');
   else {
     const age=t-h.at+2.55;
+    if(h.type==='gun' && age<0 && age>-.75){
+      const size=3+Math.round(2*Math.sin(age*24));
+      p.oval('#ff5743',-35,-29,size,size);
+      p.oval('#fff38a',-35,-29,2,2);
+    }
     boat(p,t,h.type==='gun'&&age>=0&&age<.75&&age%.32<.1);
   }
   p.ctx.restore();

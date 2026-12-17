@@ -87,6 +87,11 @@ function enter(level, button) {
     fx('move');
     return;
   }
+  launch(level);
+}
+
+function launch(level) {
+  disposeLevel?.();
   chosen = level.id;
   clearPreview();
   background(false);
@@ -94,7 +99,13 @@ function enter(level, button) {
   stage.hidden = false;
   document.title = 'ZABOR — Уровень ' + level.id;
   fx('start');
-  disposeLevel = level.start({ stage, exit, fx, notice, complete: () => complete(level.id) });
+  const next = levels.find(item => item.requires === level.id && item.start);
+  disposeLevel = level.start({
+    stage, exit, fx, notice, complete: () => complete(level.id),
+    playNext: next && (() => {
+      if (unlocked(next)) launch(next);
+    })
+  });
 }
 
 function renderMenu() {

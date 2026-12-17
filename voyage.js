@@ -1,6 +1,6 @@
 export const BEGIN=11, FINISH=37, END=45;
 const encounters=[
-  [14,1,'back'],[14,2,'leap'],[16,0,'boat'],[17,2,'swim'],
+  [14.5,1,'back'],[14.5,2,'leap'],[16,0,'boat'],[17,2,'swim'],
   [19.6,1,'gun'],[19.8,2,'back'],[22,0,'swim'],[22,2,'leap'],
   [24.7,2,'gun'],[24.7,1,'boat'],[27,0,'back'],[27,2,'swim'],
   [29.6,1,'gun'],[30,0,'leap'],[32.3,2,'boat'],[32.3,1,'back'],
@@ -10,12 +10,12 @@ const encounters=[
 export function create(){
   const hazards=[];
   for(const [at,lane,type] of encounters){
-    const speed={leap:.29,back:.29,swim:.36,boat:.4,gun:.4}[type];
+    const speed={leap:.34,back:.34,swim:.36,boat:.36,gun:.36}[type];
     hazards.push({at,lane,type,speed});
     if(type==='gun'){
       for(let i=0;i<3;i++){
         const fire=at-2.55+i*.32;
-        const speedShot=.63;
+        const speedShot=.57;
         hazards.push({at:fire+(at-fire)*speed/speedShot,fire,lane,type:'shot',speed:speedShot});
       }
     }

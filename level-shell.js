@@ -2,7 +2,7 @@ import { pixelCanvas } from './pixel.js';
 import { caption, icon } from './art.js';
 import { hearts, progress } from './route.js';
 
-export function startLevel({ stage, exit, fx, complete }, {
+export function startLevel({ stage, exit, fx, complete, playNext }, {
   title, makeScene, create, advance, act, finish, end, begin=0,
   up='Прыжок', down='Подкат', win='УСПЕЛ!', loss='ОПОЗДАЛ!', meterStart=4
 }) {
@@ -19,6 +19,7 @@ export function startLevel({ stage, exit, fx, complete }, {
       <p id="unlocked" role="status" hidden></p>
       <div>
         <button id="continue">Продолжить</button>
+        <button id="nextLevel" hidden>Следующий уровень</button>
         <button id="restart">Заново</button>
         <button id="back">В меню</button>
       </div>
@@ -64,8 +65,9 @@ export function startLevel({ stage, exit, fx, complete }, {
     get('unlocked').hidden = !next;
     if (next) get('unlocked').textContent = 'Уровень ' + next + ' открыт!';
     get('continue').hidden=finished;
+    get('nextLevel').hidden=!(finished && state.lives && playNext);
     pause.hidden=true;
-    get(finished?'restart':'continue').focus({preventScroll:true});
+    get(!finished?'continue':get('nextLevel').hidden?'restart':'nextLevel').focus({preventScroll:true});
   }
 
   function frame(now){
@@ -91,6 +93,7 @@ export function startLevel({ stage, exit, fx, complete }, {
   }
 
   get('continue').onclick=resume;
+  if(playNext) get('nextLevel').onclick=playNext;
   get('restart').onclick=()=>{
     state=create();
     fx('start');

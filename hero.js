@@ -135,3 +135,56 @@ export function defeat(p,x,g,age){
   arm(16,yellow);
   p.ctx.restore();
 }
+
+export function pistol(p,x,y){
+  local(p,x,y);
+  p.rect(ink,-6,-3,19,6);
+  p.rect('#536681',-5,-2,17,2);
+  p.rect('#c1d9e3',-4,-2,13);
+  p.rect(ink,9,-4,2,2);
+  p.rect(ink,-4,-4,2,2);
+  p.line(ink,-4,1,-6,7,5);
+  p.rect('#455263',-4,4,2,5);
+  p.rect(ink,-1,5,5,2);
+  p.rect(ink,4,2,2,4);
+  p.ctx.restore();
+}
+
+export function armed(p,x,y,face,jumping,recoil){
+  local(p,x,y);
+  p.ctx.scale(face,1);
+  runner(p,0,0,0,jumping?'jump':'walk');
+  const dx=16-Math.round(4*recoil);
+  limb(p,[0,-31],[dx,-26],yellow,5);
+  pistol(p,dx+2,-27);
+  p.oval(ink,dx,-24,4,3);
+  p.oval(skin,dx,-24,3,2);
+  if(recoil>.25){
+    p.poly('#ff9b24',[dx+14,-26,dx+26,-34,dx+23,-28,dx+31,-26,dx+20,-25,dx+22,-20]);
+    p.rect(light,dx+14,-29,9,4);
+  }
+  p.ctx.restore();
+}
+
+export function kneeling(p,x,y,face,lean=0){
+  local(p,x,y);
+  p.ctx.scale(face,1);
+  const sx=3+lean*6,sy=-23+lean*6;
+  for(const d of [-1,1]){
+    const knee=[d*4+5,-3],foot=[d*4-7,-3];
+    limb(p,[0,-11],knee,navy,5);
+    limb(p,knee,foot,navy,4);
+    boot(p,...foot);
+  }
+  limb(p,[0,-11],[sx,sy],orange,12);
+  limb(p,[1,-11],[sx+1,sy],yellow,9);
+  p.rect(ink,sx-12,sy-2,7,12);
+  p.rect('#a45136',sx-11,sy,5,8);
+  head(p,sx-4,sy-14,'#2d425e');
+  p.rect(ink,sx-7,sy-5,15,5);
+  p.rect('#ef3529',sx-6,sy-4,13,3);
+  limb(p,[sx,sy],[sx+5,-9],yellow);
+  limb(p,[sx+5,-9],[sx+8+lean*6,-5],yellow);
+  p.oval(skin,sx+8+lean*6,-5,2,2);
+  p.ctx.restore();
+}

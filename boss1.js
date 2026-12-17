@@ -1,28 +1,28 @@
 import { local,limb } from './character.js';
 import { ink,light } from './street-art.js';
 
-export function boss1(p,x,y,t){
+export function boss1(p,x,y,t,pose={}){
   local(p,x,y);
   const {rect:r,oval:o,line:l,ctx}=p;
   const fur='#be592e',dark='#743538',tan='#ffb753';
-  const step=Math.sin(t*10);
+  const step=Math.sin(t*10),kneel=pose.kneel||0;
   o('#69314b55',0,1,24,4);
   for(const d of [-1,1]){
     const foot=d*(8+step*6),lift=Math.max(0,d*Math.cos(t*10)*5);
-    limb(p,[6*d,-25],[foot,-5-lift],dark,10);
+    const knee=[d*7-7*kneel,-14+9*kneel];
+    if(kneel){
+      limb(p,[6*d,-25+16*kneel],knee,dark,10);
+      limb(p,knee,[foot+10*kneel,-5],dark,9);
+    } else limb(p,[6*d,-25],[foot,-5-lift],dark,10);
     o(ink,foot-2,-4-lift,8,4);
     r('#50334a',foot-8,-5-lift,11,2);
   }
-  ctx.translate(0,-Math.round(Math.abs(step)*3));
+  ctx.translate(0,Math.round(16*kneel)-Math.round(Math.abs(step)*3));
   o(ink,0,-36,17,22);
   o(fur,0,-36,15,20);
   o(light,-5,-34,9,16);
   l(dark,-5,-47,-5,-19);
   for(const d of [-1,1]){
-    const hand=d*(16-step*6);
-    limb(p,[d*13,-46],[hand,-26],fur,9);
-    o(ink,hand,-24,6,6);
-    o('#563247',hand-1,-25,4,3);
     o(ink,21*d,-71,9,6);
     o(tan,21*d,-71,7,4);
     for(const [color,w] of [[ink,6],[tan,3]]){
@@ -50,5 +50,15 @@ export function boss1(p,x,y,t){
   o(ink,-5,-44,5,5);
   o('#ffb324',-5,-44,4,4);
   r(light,-7,-46,3,2);
+  r(ink,-14,-30,12,10);
+  r('#974332',-13,-28,10,7);
+  r(light,-12,-32,8,3);
+  for(const d of [-1,1]){
+    const [hx,hy]=pose.hands?.[d===1?1:0] || [d*(16-step*6),-24];
+    limb(p,[d*13,-46],[hx,hy],fur,9);
+    o(ink,hx,hy,7,7);
+    o('#563247',hx-1,hy-1,5,4);
+    r('#905045',hx-4,hy-4,6,2);
+  }
   ctx.restore();
 }

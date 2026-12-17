@@ -77,7 +77,7 @@ function lanes(p,w,t){
   p.ctx.globalAlpha=1;
 }
 
-export function makeScene(canvas){
+export function makeScene(canvas,finale=ending){
   const barrel=makeBarrel();
   let w,h,p;
   function fit(){
@@ -151,7 +151,7 @@ export function makeScene(canvas){
     splash(p,bx,by,t-8);
     splash(p,bx,by,t-39);
     splash(p,bx,by,t-s.hurt);
-    if(t>=40.5) ending(p,x+48,w,t,s.lives>0);
+    if(t>=40.5) finale(p,x+48,w,t,s.lives>0);
     traffic(true);
     ctx.restore();
   }

@@ -3,7 +3,8 @@ import { caption, icon } from './art.js';
 import { hearts, progress } from './route.js';
 
 export function startLevel({ stage, exit, fx, complete, playNext }, {
-  title, makeScene, create, advance, act, finish, end, begin=0,
+  title, makeScene, create, advance, act, finish=Infinity, end, begin=0,
+  combat=false, drawMeter, isOver=s=>s.time>=end,
   up='Прыжок', down='Подкат', win='УСПЕЛ!', loss='ОПОЗДАЛ!', meterStart=4
 }) {
   stage.innerHTML = `
@@ -32,6 +33,14 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   get('options').prepend(pause);
   icon(pause,'pause');
   const panel=get('panel'), actions=get('actions');
+  if(combat){
+    actions.className='combat';
+    actions.innerHTML=`
+      <button id="left">Q ◀ Огонь</button><button id="right">Огонь ▶ E</button>
+      <button id="west" aria-label="Прыгнуть влево">← A</button>
+      <button id="east" aria-label="Прыгнуть вправо">D →</button>
+      <button id="jump">▲ Вверх</button><button id="slide">▼ Вниз</button>`;
+  }
   const lifeBar=pixelCanvas(48,14,get('lives').firstChild);
   const meter=pixelCanvas(125,13,get('distance').firstChild);
   const scene=makeScene(get('race'));
@@ -47,15 +56,17 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
       hearts(lifeBar,state.lives);
     }
     meter.ctx.clearRect(0,0,125,13);
-    progress(meter,state.time,meterStart,finish);
-    actions.hidden=paused || state.time<begin || state.time>=finish;
+    if(drawMeter) drawMeter(meter,state);
+    else progress(meter,state.time,meterStart,finish);
+    actions.hidden=paused || !!state.outcome || state.time<begin || state.time>=finish;
   }
 
   function showPanel(){
     paused=true;
+    state.held=0;
     cancelAnimationFrame(request);
     actions.hidden=true;
-    const finished=state.time>=end;
+    const finished=isOver(state);
     const title=finished?(state.lives?win:loss):'ПАУЗА';
     panel.hidden=false;
     panel.classList.toggle('finished',finished);
@@ -75,7 +86,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     previous=now;
     advance(state,dt,fx);
     draw();
-    if(state.time>=end) showPanel();
+    if(isOver(state)) showPanel();
     else request=requestAnimationFrame(frame);
   }
 
@@ -89,7 +100,9 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   }
 
   function command(kind){
-    if(!paused) act(state,kind,fx);
+    if(paused || state.outcome) return;
+    if(kind==='left'||kind==='right') state.held=kind==='left'?-1:1;
+    act(state,kind,fx);
   }
 
   get('continue').onclick=resume;
@@ -101,28 +114,37 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   };
   get('back').onclick=exit;
   pause.onclick=showPanel;
-  for(const name of ['jump','slide']){
-    const b=get(name);
+  function release(name){
+    if((name==='left'&&state.held===-1)||(name==='right'&&state.held===1)) state.held=0;
+  }
+  for(const b of actions.querySelectorAll('button')){
+    const name=b.id;
     b.onpointerdown=e=>{
       if(e.button===0) {
         e.preventDefault();
+        if(combat && e.isTrusted && !b.hasPointerCapture(e.pointerId)) b.setPointerCapture(e.pointerId);
         command(name);
       }
     };
-    b.onclick=e=>{if(e.detail===0) command(name);};
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>release(name);
+    b.onclick=e=>{if(e.detail===0){command(name);release(name);}};
   }
+  const keys={ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
+  if(combat) Object.assign(keys,{ArrowLeft:'west',KeyA:'west',ArrowRight:'east',KeyD:'east',KeyQ:'left',KeyE:'right'});
+  listen(document,'keyup',e=>release(keys[e.code]));
+  listen(window,'blur',()=>{state.held=0;});
   listen(document,'keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
     if(e.code==='Escape'||e.code==='KeyP'){
       e.preventDefault();
       if(e.repeat) return;
       if(!paused) showPanel();
-      else if(state.time>=end) exit();
+      else if(isOver(state)) exit();
       else resume();
       return;
     }
     if(paused) return;
-    const action={ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'}[e.code];
+    const action=keys[e.code];
     if(!action) return;
     e.preventDefault();
     if(!e.repeat) command(action);

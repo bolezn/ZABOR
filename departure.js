@@ -1,3 +1,5 @@
+import { pixelCanvas,randomSource } from './pixel.js';
+import { wash } from './light.js';
 import { ink,light,letters,bus,DOOR,shelter } from './street-art.js';
 import { local,skin,limb } from './character.js';
 import { runner,defeat } from './hero.js';
@@ -15,12 +17,21 @@ function granny(p,x,color,kick){
   }
   q(ink,[-6,-31,5,-31,11,-8,-10,-8]);
   q(color,[-5,-29,4,-29,9,-10,-8,-10]);
+  q('#59203f9c',[-5,-29,-1,-29,3,-10,-8,-10]);
+  r('#fd857a',-7,-12,15,2);
   for(let i=0;i<5;i++) r(light,i%2?3:-4,-25+i*3,2,2);
+  for(let i=0;i<3;i++)r('#801a46',i*4-5,-14,2,2);
   o(ink,-6,-45,6,6);
   o('#e5deca',-6,-45,5,5);
   o(ink,0,-37,10,10);
   o('#cfc6cd',0,-38,9,8);
   o(skin,3,-36,7,7);
+  r('#8f637a',-9,-42,3,7);
+  r(light,-9,-48,5,2);
+  r('#fff4d9',-6,-45,10,2);
+  r('#ec7761',0,-34,3,2);
+  r('#ffcd8b',9,-36,3,3);
+  r('#f64a3b',-5,-31,2,3);
   r(ink,4,-33,4,2);
   for(const a of [0,7]){
     o(ink,a,-38,3,3);
@@ -29,6 +40,8 @@ function granny(p,x,color,kick){
   }
   limb(p,[-4,-26],[11,-23-8*kick],color,4);
   o(skin,12,-23-8*kick,2,2);
+  r(light,10,-25-8*kick,2,4);
+  r('#ffe7c0',12,-25-8*kick,2);
   p.ctx.restore();
 }
 
@@ -90,11 +103,15 @@ function beach(p,t){
   palm(p,220,145,.66,t);
 }
 
-export function departure(p,t){
-  const {rect:r,poly:q,line:l}=p;
+let cliff;
+function escarpment(){
+  const p=pixelCanvas(1040,168);
+  const {rect:r,poly:q,line:l,oval:o,ctx}=p;
+  const rand=randomSource(678);
+  ctx.translate(710,0);
   for(let y=8;y<154;y++){
     const edge=Math.min(319,107+y*1.52)+Math.round(Math.sin(y*.19)*3);
-    const left=-2000;
+    const left=-710;
     const c=['#833f43','#ad5039','#ce673c','#df8046','#b55a39','#954038'];
     r(c[Math.floor((y+6)/16)%6],left,y,edge-left);
     r('#602e4055',edge-14,y,14);
@@ -110,17 +127,69 @@ export function departure(p,t){
       if((j+i)%4===0) r('#6f2c3859',x-len,y,3,7);
     }
   }
+  for(let j=0;j<7;j++){
+    const y=15+j*21;
+    for(let x=-670+rand(40);x<85+y*1.5;x+=22+rand(63)){
+      const a=rand(11)+6,b=rand(10)+4,h=rand(15)+8;
+      q('#491f3959',[x-a,y,x,y-3,x+b,y,x+2,y+h,x-a,y+h-5]);
+      q('#ffbf6450',[x-a,y,x,y-3,x+b,y,x+1,y+3,x-a,y+2]);
+      q('#54223a66',[x-2,y+2,x+b,y,x+1,y+h,x-3,y+h-2]);
+      r('#ffc87c70',x-a,y,a,2);
+      for(let i=0;i<4;i++)r('#642c416e',x+rand(21)-15,y+rand(15),rand(7)+2);
+    }
+  }
+  for(let i=0;i<42;i++){
+    const x=99-i*24+rand(10);
+    const y=18+rand(12);
+    l('#612a384f',x,9,x-8,y+18,5);
+    l('#6d3045',x,10,x-5,y,2);
+    l('#d97841',x-1,10,x-6,y);
+    l('#652739',x-5,y,x+2,y+6);
+    l('#662f3966',x+2,y+6,x-5,y+rand(25)+6,2);
+  }
+  ctx.globalCompositeOperation='source-atop';
+  wash(p,-710,9,1040,145,['#451932bd','#ac56300a','#8e334321','#361e4b96']);
+  ctx.globalCompositeOperation='source-over';
+  for(let j=0;j<17;j++){
+    const x=89-j*66+rand(18);
+    for(let i=0;i<13;i++){
+      const a=x+rand(36)-18;
+      const n=rand(11)+2;
+      for(let k=0;k<n;k++){
+        const u=a+Math.sin(k*1.3)*2,v=11+k*3;
+        o('#3525407f',u-4,v+4,4,4);
+        o('#13484a',u,v,4,3);
+        o(k<4?'#64a638':'#27814a',u,v-1,3,2);
+        r(k<4?'#d2da50':'#76b63c',u,v-3,3);
+        if(rand(17)===0)r('#ff8038',u,v,3,3);
+      }
+    }
+  }
   for(let i=0;i<32;i++){
     const x=-510+23*i,y=149+Math.sin(i*12)*4;
     p.oval('#6a3941',x,y,19,9);
     p.oval('#c56640',x,y-4,14,6);
     r('#9ce6da',x-11,y+9,27,2);
   }
+  return p.canvas;
+}
+
+export function departure(p,t){
+  const {rect:r,poly:q,line:l}=p;
+  if(!cliff) cliff=escarpment();
+  r('#8e4243',-2000,9,1290,145);
+  p.ctx.drawImage(cliff,-710,0);
   beach(p,t);
   q('#914139',[226,78,284,111,270,115,225,96]);
   r('#ffe88c',263,111,23,3);
   r('#4c485b',-2000,-13,2110,22);
+  wash(p,-2000,-13,2110,21,['#383650','#6c6372','#54495c']);
   r('#ffcb75',-2000,8,2110,3);
+  r('#fce9a8',-2000,7,2110);
+  for(let i=0;i<45;i++){
+    r('#e69a5d',100-i*15,9,1,2);
+    r('#b796803b',100-i*15,-8+i*7%13,6);
+  }
   for(let i=-50;i<3;i++) r(light,i*38,-5,20,2);
   for(let i=0;i<16;i++){
     r('#783c3e',105+11*i,7*i,15,12);
@@ -130,6 +199,7 @@ export function departure(p,t){
   for(let i=0;i<=4;i++) r(ink,109+i*44,-29+i*28,3,29);
   l(ink,109,-29,285,83,3);
   l('#ffbd69',109,-29,285,83);
+  q('#41283f80',[-31,-8,55,-8,30,4,-63,4]);
   shelter(p,16,-10);
   const drive=-520*(1-clamp(t/1.65))**2;
   bus(p,drive-DOOR,-1,t>1.7,t*8,t<=1.7);

@@ -1,3 +1,4 @@
+import { vignette } from './light.js';
 import { pixelCanvas } from './pixel.js';
 import { town } from './town.js';
 import { runner, defeat } from './hero.js';
@@ -17,14 +18,20 @@ export function hearts(p,lives) {
   }
 }
 
-export function progress(p,time,start=INTRO,finish=FINISH){
+export function progress(p,time,start=INTRO,finish=FINISH,marker=busMarker){
   const n=Math.floor(103*clamp((time-start)/(finish-start)));
   const {rect:r}=p;
   r(ink,0,4,119,6);
-  r('#4d3e59',2,6,115,2);
-  r('#ffd453',2,6,n+3,2);
+  r('#544361',2,5,115,3);
+  r('#ff9623',2,5,n+3,3);
+  r('#fff283',2,5,n+3);
+  for(let i=1;i<5;i++) r(ink,23*i,7,1,2);
   r(ink,115,1,2,11);
   for(let i=0;i<3;i++) for(let j=0;j<4;j++) r((i+j)%2?ink:light,116+2*j,1+2*i,2,2);
+  marker(p,n);
+}
+
+function busMarker({rect:r},n){
   r(ink,n,2,11,9);
   r('#ed4536',n+1,3,9,6);
   r('#ffc763',n+1,7,9,1);
@@ -81,6 +88,7 @@ function obstacles(p,state,hero,g){
     }
     const y=g-23*bump;
     const lift=32*Math.sin(bump*Math.PI);
+    p.oval('#43244460',x-10,y+2,24,3);
     p.oval('#39263770',x,y+1,16,3);
     if(item.type==='ride') {
       p.ctx.save();
@@ -135,6 +143,13 @@ export function makeScene(canvas,preview=false) {
     const x=hero-40*(1-clamp(t/2.5))+(goal-hero)*arrival;
     const y=g-height(state)-boarding*43;
     const since=t-(state.impact?.time??-10);
+    if(boarding<.6){
+      p.poly('#4124436e',[x-8,g,x+9,g,x-19,g+7,x-46,g+9,x-26,g+4]);
+      if(t>3.5&&end<0&&y>=g-5)for(let i=0;i<9;i++){
+        const f=(t*2.7+i*.26)%1;
+        p.rect(i%2?'#ffcd5d':'#c05839',x-4-31*f,g-4*f*(1-f)*(5+i),3,2);
+      }
+    }
     if(losing) {
       p.oval('#34203b88',x,g+1,15,3);
       defeat(p,x,g,end);
@@ -162,6 +177,7 @@ export function makeScene(canvas,preview=false) {
         letters(p,'!',x+7,g-67,ink,2);
       }
     }
+    vignette(p,w,h);
     if(state.impact?.pool) splash(p,x,g,since);
     if(since<.22){
       p.rect('#ec202933',0,0,w,h);

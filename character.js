@@ -15,17 +15,20 @@ export function limb(p,from,to,color,width=4) {
 
 export function head(p,x,y,cap) {
   p.sprite([
-    '...#######....',
-    '..#hhccccc#...',
-    '.#hcccccccc#..',
-    '.#cccccccccc#.',
-    '##############',
-    '#bbbbbbbddddd#',
-    '.###b#sssss#..',
-    '..#bs#sss#s#..',
-    '..#bsssssssw#.',
-    '...#bssssss#..',
-    '....#sssss#...',
-    '.....#####....'
-  ],{'#':ink,s:skin,b:'#602c37',d:'#416080',c:cap,h:'#6b85a1',w:'#ffde9e'},x,y);
+    '....#######.....',
+    '...#hhhaaae#....',
+    '..#hhacccwwe#...',
+    '.#dacccccwwe#...',
+    '.#dadccccccd###.',
+    '.#ddddd####hhhe#',
+    '.####bbbssss###.',
+    '..#bb#b#ssw##...',
+    '...#msbs#ss#s#..',
+    '...#msbsssssww#.',
+    '....#bbsmswww#..',
+    '.....#mmssbb#...',
+    '......##mss#....',
+    '........###.....'
+  ],{'#':ink,s:skin,b:'#602c37',d:'#253456',c:cap,h:'#769cd0',a:'#43679e',
+    e:'#ffbd65',m:'#ce6848',w:'#ffe2a3'},x-1,y-2);
 }

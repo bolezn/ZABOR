@@ -1,3 +1,4 @@
+import { glow,wash } from './light.js';
 import { alphabet } from './art.js';
 
 export const ink='#201d33', light='#fff1cc';
@@ -59,6 +60,7 @@ export function bus(p,x,y,open,phase,passenger=false) {
   p.ctx.save();
   p.ctx.translate(Math.round(x),Math.round(y));
   const scarlet='#e63736', deep='#9c2030';
+  glow(p,90,1,116,'#251637e0',.095);
   r('#30223988',-3,-4,184,6);
   r(ink,0,-71,175,63);
   r(ink,3,-74,166,63);
@@ -77,6 +79,16 @@ export function bus(p,x,y,open,phase,passenger=false) {
   r('#ffefc0',2,-31,174,6);
   r('#c49791',2,-25,174);
   r('#ec4440',174,-53,4,38);
+  for(let i=0;i<5;i++){
+    r('#8a2a3e',53+i*9,-21,6,2);
+    r('#ee7054',53+i*9,-19,6);
+  }
+  r('#ffb776',1,-68,173,2);
+  r('#521f36',51,-14,49,2);
+  for(const a of [24,51,100,130]){
+    r('#6c2643b0',a,-34,1,19);
+    r('#fff7ab',a+1,-28,3);
+  }
   r('#3a253c',3,-65,169,30);
   for(const [a,w] of [[5,22],[29,24],[55,24],[81,24],[107,24],[160,10]]){
     r('#416081',a,-63,w,26);
@@ -87,6 +99,8 @@ export function bus(p,x,y,open,phase,passenger=false) {
       o('#302943',a+10,-46,4,4);
       o('#302943',a+10,-39,8,4);
     }
+    wash(p,a,-63,w,26,['#ffe38399','#c1576155','#34234e77']);
+    r('#ffd677',a+1,-62,w-3);
     r('#2c344a',a,-56,w);
     r('#7ba0aa',a,-38,w);
   }
@@ -115,6 +129,10 @@ export function bus(p,x,y,open,phase,passenger=false) {
     r('#324059',a,-55,11);
     r('#ffb945',135+19*d,-47,2,21);
   }
+  p.poly('#ffca5629',[176,-23,246,-9,245,0,176,-17]);
+  glow(p,176,-20,26,'#ffbc43b8',.59);
+  glow(p,176,-20,9,'#ffef9ed1');
+  glow(p,1,-20,14,'#ff373b95');
   if(passenger) {
     r('#ffba23',136,-44,9,12);
     r('#f29965',137,-51,8,7);

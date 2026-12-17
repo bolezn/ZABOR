@@ -7,6 +7,8 @@ const orange='#e67519', yellow='#ffc32a';
 function boot(p,x,y){
   p.rect(ink,x-3,y-2,10,5);
   p.rect('#d44435',x-2,y-2,6,3);
+  p.rect('#ff7050',x-2,y-2,4);
+  p.rect(light,x+1,y-1,2);
   p.rect(light,x-2,y+1,8);
 }
 
@@ -24,6 +26,11 @@ export function runner(p,x,y,t,pose='run') {
     const ankle=slide?[17,-3]:[stride*swing-2,-3-(jump?9:Math.max(0,side*Math.cos(a))* (walking?5:10))];
     limb(p,[0,hip],knee,side>0?navy:ink);
     limb(p,knee,ankle,side>0?navy:ink);
+    if(side>0){
+      l('#5276a4',knee[0]+1,knee[1]-1,ankle[0]+1,ankle[1]-1);
+      r('#85b7d1',knee[0],knee[1]-2,3);
+      r('#212747',ankle[0]-2,ankle[1]-3,5);
+    }
     boot(p,...ankle);
   }
   function arm(side){
@@ -32,8 +39,13 @@ export function runner(p,x,y,t,pose='run') {
     const hand=slide?[3,-5]:[elbow[0]+7,elbow[1]-4-stride*5];
     limb(p,[chestX,chestY],elbow,side>0?yellow:orange);
     limb(p,elbow,hand,side>0?yellow:orange);
+    if(side>0){
+      l('#fff284',chestX+1,chestY,elbow[0]+1,elbow[1]);
+      l('#c34b25',elbow[0]-1,elbow[1]+1,hand[0],hand[1]+1);
+    }
     o(ink,...hand,3,3);
     o(skin,...hand,2,2);
+    r('#fff0b0',hand[0],hand[1]-2,2);
   }
   leg(-1);
   arm(-1);
@@ -44,12 +56,21 @@ export function runner(p,x,y,t,pose='run') {
     r(ink,chestX-12,chestY,8,13);
     r('#824636',chestX-11,chestY+1,6,10);
     r('#dd7745',chestX-11,chestY+6,5,2);
+    r('#ffb45e',chestX-10,chestY+2,4);
+    r('#4c2835',chestX-11,chestY+6,6,2);
+    r('#ffd370',chestX-9,chestY+6,2,2);
+    l('#c14a25',chestX-3,chestY,0,hip-1,2);
     l('#fff597',chestX+4,chestY+3,5,hip-1);
+    r('#8f392d',-4,hip+3,11,2);
+    r('#fff297',2,hip+3,3);
   }
   const flap=Math.sin(t*19)*2;
+  const tip=chestY-5+flap;
+  l(ink,chestX-15,tip,chestX-23,tip-1-flap*1.35,4);
+  l('#cb2132',chestX-15,tip+1,chestX-22,tip-flap*1.35,2);
   l(ink,chestX-6,chestY-4,chestX-19,chestY-6+flap,4);
   l('#ff4931',chestX-6,chestY-3,chestX-19,chestY-5+flap,2);
-  head(p,chestX+(slide?-7:-4),chestY-(slide?13:15),'#2d425e');
+  head(p,chestX+(slide?-7:-4),chestY-(slide?15:16),'#2d425e');
   r(ink,chestX-6,chestY-5,14,5);
   r('#ef3529',chestX-5,chestY-4,12,3);
   r('#ff6944',chestX-5,chestY-4,9);
@@ -187,4 +208,14 @@ export function kneeling(p,x,y,face,lean=0){
   limb(p,[sx+5,-9],[sx+8+lean*6,-5],yellow);
   p.oval(skin,sx+8+lean*6,-5,2,2);
   p.ctx.restore();
+}
+
+export function grip(p,x,y){
+  for(const d of [-1,1]){
+    const a=x+d*8;
+    p.oval(ink,a,y,4,3);
+    p.oval(skin,a,y,3,2);
+    p.rect(light,a-2,y-2,4);
+    p.rect('#bf6244',a,y,1,2);
+  }
 }

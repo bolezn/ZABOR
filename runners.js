@@ -36,6 +36,8 @@ export function dog(p,x,y,type,t,air,look,until){
     o(fur,1,h,12,5);
     r(shine,-6,h-4,12,2);
   }
+  r('#4e203f66',-3,h+2,10,2);
+  r(shine,4,h-4,5);
   if(look==='patched'||look==='slate'){
     o('#353141',4,h-1,4,4);
     r('#353141',9,h,3,3);
@@ -63,6 +65,10 @@ export function dog(p,x,y,type,t,air,look,until){
     '....##.##rrr##...',
     '.........###.....'
   ],{'#':ink,f:fur,h:shine,w:muzzle,b:'#582633',t:'#ff8270',r:collar},sit?-17:-21,sit?-29:h-15);
+  const u=sit?-17:-21,v=sit?-29:h-15;
+  r('#ffffff',u+7,v+5);
+  r('#ffdb48',u+9,v+12,2,2);
+  r('#fff9dc',u+1,v+7,2);
   p.ctx.restore();
 }
 
@@ -218,7 +224,13 @@ export function puddle(p,x,y,t,width=24) {
   x=y=0;
   p.oval('#41324d',x,y+1,24,6);
   p.oval('#276294',x,y,23,6);
+  p.rect('#e88c83',x-19,y+3,23);
+  p.rect('#604771',x-12,y+4,18);
   p.oval('#4db5dc',x,y,21,4);
+  for(let i=0;i<5;i++){
+    p.rect('#17437888',x-14+i*6,y-3,2+i%3,6-i%4);
+    p.rect('#ffefad',x-12+i*6,y+Math.sin(t*4+i)*3,4);
+  }
   p.rect(light,x-16,y-3,15);
   p.rect('#b0e8ef',x+4,y+2,14);
   p.rect('#f5a450',x+11,y-1,4,2);

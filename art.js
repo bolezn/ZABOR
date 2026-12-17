@@ -160,13 +160,15 @@ const lock = [
  '#ssssssss#','#bbbbbbbb#','##########'
 ];
 
-export function levelPlate(canvas, id, available) {
+export function levelPlate(canvas, id, available, badge) {
   const p = pixelCanvas(72,44,canvas);
   plate(p,72,44,available,false);
+  if (available && badge) badge(p);
   const label = String(id);
   const size = label.length < 3 ? 3 : 2;
   let x = Math.round((72 - (label.length*6-1)*size)/2);
-  if (!available && label.length>1) x -= 6;
+  if (available && badge) x=13;
+  if (!available) x -= 6;
   const y = Math.floor((41 - 7*size)/2);
   for (const digit of label) {
     const rows = digits[digit];

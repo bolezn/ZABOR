@@ -7,7 +7,7 @@ function gradient(p, y0, y1, width, stops) {
 }
 
 // A separate silhouette and two sunlit fringes on each cloud bank.
-function cloud(p, x, y, w, h, palette, seed) {
+export function cloud(p, x, y, w, h, palette, seed) {
   const rand = randomSource(seed);
   const lobes=[];
   let center = 0;

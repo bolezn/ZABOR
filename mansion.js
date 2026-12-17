@@ -1,3 +1,4 @@
+import { glow,glint,vignette } from './light.js';
 import { makeScene as seaside } from './ocean.js';
 import { boss1 } from './boss1.js';
 import { runner,kneeling,pistol,armed } from './hero.js';
@@ -37,6 +38,13 @@ function deer(p,s){
   const hurt=s.time-s.hit<.135;
   const x=won?mix(b.x,col(b.i),age*3):b.x+(hurt?Math.sin(s.time*108)*3:0);
   const y=won?mix(b.fallY,surface(s,b.i),age*3):b.y;
+  glow(p,x,y-33,61,'#ff5d3138');
+  if(['flight','carry'].includes(s.phase)&&!won){
+    for(let i=1;i<=5;i++){
+      const z=x-(b.x-b.from.x)*i*.04;
+      p.rect('#ffb25880',z-9,y-12-i*7,16-i*2);
+    }
+  }
   local(p,x,y);
   const {ctx}=p;
   const facing=won?(col(b.i)<240?-1:1):s.hero.x<b.x?1:-1;
@@ -122,7 +130,9 @@ function actors(p,s){
 }
 
 function effects(p,s){
+  if(s.time-s.fired<.12)glow(p,s.hero.x+s.face*24,s.hero.y-27,33,'#ffb336b5');
   for(const {x,y,dir} of s.bullets){
+    glow(p,x,y,20,'#ff9b2b9c',.48);
     p.rect('#ff8834',x-dir*12,y-2,dir*14,4);
     p.rect('#fff7ab',x-dir*8,y-1,dir*10,2);
   }
@@ -133,6 +143,7 @@ function effects(p,s){
     p.ctx.restore();
   }
   const a=s.time-s.impact;
+  if(a<.17)glow(p,col(s.crack),row(s.crack),64,'#ffb526c0');
   if(a<.6){
     for(let i=0;i<18;i++){
       const x=col(s.crack)+Math.sin(i*8)*a*107;
@@ -177,7 +188,15 @@ export function makeScene(canvas){
     ctx.drawImage(background,0,0);
     ctx.save();
     ctx.translate(ox,oy);
+    for(let i=0;i<46;i++){
+      const x=i*157%482,y=46+(i*61+279-t*4%279)%279;
+      if(Math.sin(t*3+i*8)>.7)p.rect('#ffcd6d99',x+Math.cos(i+t)*5,y,2,1);
+    }
     tables(p,s);
+    if(t<4.4){
+      glow(p,180,286,22,'#fff78daa');
+      glint(p,189,281,Math.round(2+Math.sin(10*t)));
+    }
     if(t>=3.76){
       if(t<READY){
         local(p,mix(513,420,(t-3.76)/1.24),300);
@@ -190,6 +209,7 @@ export function makeScene(canvas){
     actors(p,s);
     effects(p,s);
     ctx.restore();
+    vignette(p,p.canvas.width,p.canvas.height);
     if(t<2.88){
       ctx.fillStyle='rgba(25,15,37,'+clamp((2.88-t)/.28)+')';
       ctx.fillRect(0,0,canvas.width,canvas.height);

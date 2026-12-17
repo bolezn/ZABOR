@@ -121,7 +121,7 @@ function renderMenu() {
     button.setAttribute('aria-disabled', !enabled);
     button.onclick = () => enter(level, button);
     art.setAttribute('aria-hidden', 'true');
-    levelPlate(art, level.id, enabled);
+    levelPlate(art, level.id, enabled, level.badge);
     button.append(art);
     grid.append(button);
   }

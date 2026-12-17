@@ -5,6 +5,6 @@ import { newRace, advance, act, FINISH, END } from './race.js';
 export function startLevelOne(context) {
   return startLevel(context, {
     title:'Погоня за автобусом № 34', makeScene, create:newRace, advance, act,
-    finish:FINISH, end:END
+    up:'▲ Прыжок', down:'▼ Подкат', finish:FINISH, end:END
   });
 }

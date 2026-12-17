@@ -22,13 +22,14 @@ export function newRace(random = Math.random) {
     at:at+INTRO, type, look, crash:type==='ride' && random()<.25,
     hit:false, splashed:false, bumpedAt:null
   }));
-  // Keep the 25% puddle roll independent. Allocate tricks and the optional
-  // chase only to riders who are still on their scooters.
-  const riders=obstacles.filter(o=>o.type==='ride'&&!o.crash);
-  const pick=()=>riders.splice(Math.floor(random()*riders.length),1)[0];
-  if(riders.length) pick().wheelie=true;
-  if(riders.length>1 && random()<.65) pick().chase=true;
-  if(riders.length>1 && random()<.45) pick().wheelie=true;
+  const riders=obstacles.filter(o=>o.type==='ride');
+  const available=riders.filter(o=>!o.crash);
+  const pick=pool=>pool.splice(Math.floor(random()*pool.length),1)[0];
+  const chased=pick(available.length ? available : riders);
+  chased.crash=false;
+  chased.chase=true;
+  if(available.length) pick(available).wheelie=true;
+  if(available.length>1 && random()<.45) pick(available).wheelie=true;
   return {
     time:0, lives:3, action:null, impact:null, pending:null,
     obstacles

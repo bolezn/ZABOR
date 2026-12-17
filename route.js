@@ -1,6 +1,7 @@
 import { pixelCanvas } from './pixel.js';
 import { town } from './town.js';
-import { runner, defeat, dog, scooter, puddle, splash } from './runners.js';
+import { runner, defeat } from './hero.js';
+import { dog, scooter, puddle, splash } from './runners.js';
 import { ink, letters, shelter, bus, DOOR, light } from './street-art.js';
 import { INTRO, FINISH, RUN, SPEED, height, travel, obstacle, clamp } from './race.js';
 

@@ -24,8 +24,8 @@ button:disabled { opacity: .6; cursor: default }
 }
 button:enabled:active { transform: translateY(3px) }
 #game {
-  --tile: min(15vw, 25.5vh);
-  --tile: min(15vw, 25.5dvh);
+  --tile: min(15vw, 21vh);
+  --tile: min(15vw, 21dvh);
   --unit: calc(var(--tile) / 72);
   --control: max(42px, min(4.2vw, 7.2dvh));
   height: 100vh;
@@ -45,7 +45,7 @@ button:enabled:active { transform: translateY(3px) }
   gap: max(6px,1vw);
   z-index: 3;
 }
-#options button, nav button { width: var(--control) }
+#options button { width: var(--control) }
 #menu {
   position: absolute;
   top: 38.5%;
@@ -60,27 +60,24 @@ h1 { width: calc(199 * var(--unit)) }
 h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 * var(--unit)) }
 #levels {
   display: grid;
-  grid-template-columns: repeat(3, var(--tile));
+  grid-template-columns: repeat(6, calc(31.5 * var(--unit)));
   grid-auto-rows: calc(44 * var(--unit));
   gap: calc(8 * var(--unit)) calc(9 * var(--unit));
-  min-height: calc(96 * var(--unit));
-  align-content: start;
+  grid-template-areas:
+    ". . six six . ."
+    ". four four five five ."
+    "one one two two three three";
 }
+#levels [data-id="1"] { grid-area: one }
+#levels [data-id="2"] { grid-area: two }
+#levels [data-id="3"] { grid-area: three }
+#levels [data-id="4"] { grid-area: four }
+#levels [data-id="5"] { grid-area: five }
+#levels [data-id="6"] { grid-area: six }
 .playable { filter: drop-shadow(0 calc(1.5 * var(--unit)) 0 #44203b) }
 .locked { cursor: not-allowed }
 .locked.shake { animation: shake .22s steps(2) }
 @keyframes shake { 20%,60% { translate: -3px 0 } 40%,80% { translate: 3px 0 } }
-#pages {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  position: absolute;
-  top: calc(100% + 1vh);
-  font-size: clamp(14px, 2.4vmin, 28px);
-  font-weight: bold;
-  color: #fff4d5;
-  text-shadow: 2px 2px #251735, -1px -1px #251735;
-}
 #stage {
   width: 100%;
   height: 100%;
@@ -120,11 +117,11 @@ h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 
   #menu { top: 34% }
 }
 @media (aspect-ratio < 19/20) {
-  #game { --tile: min(26vw, 17.4dvh) }
+  #game { --tile: min(26vw, 15dvh) }
   #menu { top: 29% }
 }
 @media (max-aspect-ratio: 3/4) {
-  #game { --tile: min(26.5vw, 17dvh) }
+  #game { --tile: min(26.5vw, 15dvh) }
   #menu { top: 31% }
   #options { top: max(1.6vh, env(safe-area-inset-top)); right: 3.5vw }
 }

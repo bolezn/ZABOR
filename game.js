@@ -5,9 +5,8 @@ import { play } from './audio.js';
 
 const get = id => document.getElementById(id);
 const menu = get('menu'), grid = get('levels'), stage = get('stage');
-const pages = get('pages'), sound = get('sound'), fullscreen = get('fullscreen');
-const pageSize = 6, lastPage = Math.ceil(levels.length / pageSize) - 1;
-let page = 0, messageTimer, disposeLevel, chosen, previewing, audible = true;
+const sound = get('sound'), fullscreen = get('fullscreen');
+let messageTimer, disposeLevel, chosen, previewing, audible = true;
 try { audible = localStorage.getItem('zabor-audio') !== 'off'; } catch {}
 
 const completed = new Set();
@@ -26,7 +25,7 @@ function complete(id) {
   if (completed.has(id)) return;
   completed.add(id);
   try { localStorage.setItem(progressKey(id), '1'); } catch {}
-  renderPage(page);
+  renderMenu();
   const next = levels.find(level => level.requires === id && unlocked(level));
   if (next) chosen = next.id;
   return next?.id;
@@ -98,11 +97,10 @@ function enter(level, button) {
   disposeLevel = level.start({ stage, exit, fx, notice, complete: () => complete(level.id) });
 }
 
-function renderPage(number) {
+function renderMenu() {
   clearPreview();
-  page = number;
   grid.replaceChildren();
-  for (const level of levels.slice(page * pageSize, (page + 1) * pageSize)) {
+  for (const level of levels) {
     const button = document.createElement('button');
     const art = document.createElement('canvas');
     const enabled = unlocked(level);
@@ -116,18 +114,6 @@ function renderPage(number) {
     button.append(art);
     grid.append(button);
   }
-  pages.hidden = !lastPage;
-  pages.querySelector('output').value = (page + 1) + ' / ' + (lastPage + 1);
-  get('prev').disabled = page === 0;
-  get('next').disabled = page === lastPage;
-}
-
-function changePage(delta) {
-  if (page + delta < 0 || page + delta > lastPage) return;
-  renderPage(page + delta);
-  notice();
-  grid.firstElementChild.focus();
-  fx('move');
 }
 
 function paintSound() {
@@ -160,8 +146,6 @@ if (document.fullscreenEnabled) {
   });
 }
 
-get('prev').onclick = () => changePage(-1);
-get('next').onclick = () => changePage(1);
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
   const key = event.key;
@@ -170,8 +154,6 @@ document.addEventListener('keydown', event => {
     return;
   }
   if(key==='Escape') clearPreview();
-  if (key === 'PageDown') return changePage(1);
-  if (key === 'PageUp') return changePage(-1);
   const buttons = [...grid.children];
   const i = buttons.indexOf(document.activeElement);
   if (key === 'Enter' && document.activeElement === document.body) {
@@ -179,20 +161,23 @@ document.addEventListener('keydown', event => {
     buttons[0].click();
     return;
   }
-  const delta = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-3, ArrowDown:3}[key];
-  if (!delta) return;
+  const paths = {
+    ArrowLeft:  [0,1,2,0,4,0],
+    ArrowRight: [2,3,0,5,0,0],
+    ArrowUp:    [4,4,5,6,6,0],
+    ArrowDown:  [0,0,0,1,3,4]
+  };
+  if (!Object.hasOwn(paths, key)) return;
   event.preventDefault();
-  const next = i < 0 ? 0 : i + delta;
-  if (buttons[next]) {
-    buttons[next].focus();
+  const next = i < 0 ? 1 : paths[key][i];
+  if (next) {
+    buttons[next - 1].focus();
     fx('move');
   }
 });
 
 logo(get('logo'));
 caption(get('caption'),'ВЫБОР УРОВНЯ');
-icon(get('prev'),'prev');
-icon(get('next'),'next');
 paintSound();
-renderPage(0);
+renderMenu();
 const background=coast(get('coast'));

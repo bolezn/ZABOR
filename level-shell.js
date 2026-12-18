@@ -4,7 +4,7 @@ import { pixelCanvas } from './pixel.js';
 import { caption, icon } from './art.js';
 import { hearts, progress } from './route.js';
 
-export function startLevel({ stage, exit, fx, complete, playNext }, {
+export function startLevel({ stage, exit, fx, resetProgress, complete, playNext }, {
   title, makeScene, create, advance, act, finish=Infinity, end, begin=0,
   combat=false, finale=false, flight=false, chase=false, drawMeter, isOver=s=>s.time>=end,
   up='Прыжок', down='Подкат', win='УСПЕЛ!', loss='ОПОЗДАЛ!', meterStart=4
@@ -29,6 +29,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
         <button id="nextLevel" hidden>Следующий уровень</button>
         <button id="restart">Заново</button>
         <button id="back">В меню</button>
+        <button id="resetProgress" hidden>Сбросить прогресс</button>
       </div>
     </div>`;
   const get=id=>document.getElementById(id);
@@ -102,7 +103,9 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     const finished=isOver(state);
     const title=finished?(state.lives?win:loss):'ПАУЗА';
     get('credits')?.remove();
-    if(finale&&finished&&state.lives)showCredits(panel);
+    const credits=finale&&finished&&state.lives>0;
+    get('resetProgress').hidden=!credits;
+    if(credits)showCredits(panel);
     panel.hidden=false;
     panel.classList.toggle('finished',finished);
     panel.querySelector('h2').setAttribute('aria-label',title);
@@ -148,6 +151,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     fx('start');
     resume();
   };
+  get('resetProgress').onclick=resetProgress;
   get('back').onclick=exit;
   pause.onclick=showPanel;
   function release(name){

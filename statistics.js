@@ -14,6 +14,13 @@ export function count(name){
   try{localStorage.setItem(key(name),totals[name]);}catch{}
 }
 
+export function resetStatistics(){
+  for(const name of Object.keys(totals)){
+    totals[name]=0;
+    try{localStorage.removeItem(key(name));}catch{}
+  }
+}
+
 export function showCredits(panel){
   const dogs=read('dogs');
   const rank=dogs===0?'Бакалавр':dogs<=2?'Магистр':'Доктор';

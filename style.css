@@ -348,3 +348,11 @@ h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 
   #credits strong { animation-delay:2.1s }
 }
 @keyframes roll { from { opacity:0; transform:translateY(1.7em) } }
+#panel #resetProgress {
+  background:linear-gradient(#a13c44 48%,#822e42 48%);
+  box-shadow:inset 0 .14em #ec8066,inset 0 -.16em #572035,0 .16em #20192f;
+}
+@media (max-aspect-ratio:1/1) and (max-height:640px) {
+  #panel:has(#credits) div { flex-direction:row; max-width:90vw }
+  #panel:has(#credits) button { font-size:clamp(12px,3.5vmin,18px) }
+}

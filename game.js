@@ -1,3 +1,4 @@
+import { resetStatistics } from './statistics.js';
 import { levels } from './levels.js';
 import { coast } from './coast.js';
 import { logo, caption, levelPlate, icon } from './art.js';
@@ -19,6 +20,18 @@ try {
 
 function unlocked(level) {
   return !!level.start && (level.requires == null || completed.has(level.requires));
+}
+
+function resetProgress() {
+  if (!window.confirm('Сбросить прогресс? Все счётчики обнулятся, и доступным останется только первый уровень.')) return;
+  resetStatistics();
+  completed.clear();
+  for (const { id } of levels) {
+    try { localStorage.removeItem(progressKey(id)); } catch {}
+  }
+  chosen = 1;
+  renderMenu();
+  exit();
 }
 
 function complete(id) {
@@ -101,7 +114,7 @@ function launch(level) {
   fx('start');
   const next = levels.find(item => item.requires === level.id && item.start);
   disposeLevel = level.start({
-    stage, exit, fx, notice, complete: () => complete(level.id),
+    stage, exit, fx, notice, resetProgress, complete: () => complete(level.id),
     playNext: next && (() => {
       if (unlocked(next)) launch(next);
     })

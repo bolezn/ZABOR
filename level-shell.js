@@ -4,7 +4,7 @@ import { hearts, progress } from './route.js';
 
 export function startLevel({ stage, exit, fx, complete, playNext }, {
   title, makeScene, create, advance, act, finish=Infinity, end, begin=0,
-  combat=false, flight=false, chase=false, drawMeter, isOver=s=>s.time>=end,
+  combat=false, finale=false, flight=false, chase=false, drawMeter, isOver=s=>s.time>=end,
   up='Прыжок', down='Подкат', win='УСПЕЛ!', loss='ОПОЗДАЛ!', meterStart=4
 }) {
   stage.innerHTML = `
@@ -41,6 +41,14 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
       <button id="east" aria-label="Прыгнуть вправо">D →</button>
       <button id="jump">▲ Вверх</button><button id="slide">▼ Вниз</button>`;
   }
+  if(finale){
+    actions.classList.add('finale');
+    actions.insertAdjacentHTML('beforeend','<button id="spray">F ▲ Баллончик</button>');
+    get('west').setAttribute('aria-label','Влево');
+    get('east').setAttribute('aria-label','Вправо');
+    get('jump').textContent='▲ Прыжок';
+    get('slide').textContent='▼ Подкат';
+  }
   if(chase){
     actions.className='chase';
     actions.innerHTML=`
@@ -65,6 +73,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
 
   function draw(){
     scene.draw(state);
+    if(finale)get('distance').hidden=get('lives').hidden=state.outcome==='won';
     if(shownLives!==state.lives){
       shownLives=state.lives;
       get('lives').setAttribute('aria-label','Жизни — '+shownLives+' из 3');
@@ -79,6 +88,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   function showPanel(){
     paused=true;
     state.held=0;
+    if(finale)state.move=0;
     cancelAnimationFrame(request);
     actions.hidden=true;
     const finished=isOver(state);
@@ -131,6 +141,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   get('back').onclick=exit;
   pause.onclick=showPanel;
   function release(name){
+    if(finale&&((name==='west'&&state.move===-1)||(name==='east'&&state.move===1)))state.move=0;
     if(name==='fire') state.held=false;
     if((name==='left'&&state.held===-1)||(name==='right'&&state.held===1)) state.held=0;
   }
@@ -147,6 +158,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     b.onclick=e=>{if(e.detail===0){command(name);release(name);}};
   }
   const keys=flight?{KeyA:'west',ArrowLeft:'west',KeyD:'east',ArrowRight:'east',Space:'fire'}:{ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
+  if(finale)keys.KeyF='spray';
   if(combat) Object.assign(keys,{ArrowLeft:'west',KeyA:'west',ArrowRight:'east',KeyD:'east',KeyQ:'left',KeyE:'right'});
   if(chase){
     Object.assign(keys,{ArrowLeft:'west',KeyA:'west',ArrowRight:'east',KeyD:'east'});
@@ -166,7 +178,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     listen(track,'lostpointercapture',()=>{swipe=null;});
   }
   listen(document,'keyup',e=>release(keys[e.code]));
-  listen(window,'blur',()=>{state.held=0;});
+  listen(window,'blur',()=>{state.held=0;if(finale)state.move=0;});
   listen(document,'keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
     if(e.code==='Escape'||e.code==='KeyP'){

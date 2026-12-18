@@ -7,7 +7,7 @@ import { runner,kneeling } from './hero.js';
 import { watch } from './frontier.js';
 import { clamp } from './race.js';
 
-function truck(p,x,y,t){
+export function truck(p,x,y,t){
   local(p,x,y);
   const {rect:r,oval:o,poly:q,ctx}=p;
   o('#66344299',0,2,88,9);
@@ -50,7 +50,7 @@ function truck(p,x,y,t){
   ctx.restore();
 }
 
-function officer(p,x,y,t,d){
+export function officer(p,x,y,t,d){
   local(p,x,y);
   p.ctx.scale(d,1);
   const {rect:r,oval:o}=p;
@@ -105,19 +105,19 @@ function wreck(p,x,y,t){
   ctx.restore();
 }
 
-function beyondFence(p,x,y){
+export function beyondFence(p,x,y,span=56,skyHeight=101){
   local(p,x,y);
   const {rect:r,poly:q,line:l,oval:o,ctx}=p;
-  wash(p,-56,-101,112,101,['#ae689d','#ffac76','#ffe599']);
+  wash(p,-span,-skyHeight,2*span,skyHeight,['#ae689d','#ffac76','#ffe599']);
   o('#fff7ab',22,-58,11,11);
-  for(let j=-54;j<55;j+=7){
+  for(let j=-span+2;j<span;j+=7){
     const h=12+Math.round(6*Math.sin(j*3));
     r('#915171',j,-30-h,7,h);
     r('#ffc97b',j+1,-28-h,3,2);
   }
-  r('#61506a',-56,-31,112,31);
-  r('#f3b475',-56,-26,112,3);
-  for(let j=-54;j<50;j+=20)r('#f3c993',j,-15,11,2);
+  r('#61506a',-span,-31,2*span,31);
+  r('#f3b475',-span,-26,2*span,3);
+  for(let j=-span+2;j<span-6;j+=20)r('#f3c993',j,-15,11,2);
   q('#ffce8b',[-7,-23,8,-23,36,0,-36,0]);
   for(let i=0;i<4;i++)r('#db955e',-10-i*5,-20+i*6,20+i*10,1);
   r(ink,-40,-55,62,29);
@@ -198,6 +198,7 @@ export function cutscene(p,w,h,s){
       l(ink,hole+d*31,y-49,hole+d*35,y-65,6);
     }
     for(let i=0;i<13;i++)r('#683649',hole-45+i*7,y-50+Math.sin(i)*5,6,9);
+    if(s.arena)return;
     const f=clamp((a-1.6)/2.3);
     const hx=c-48-175*(1-clamp(a/1.35))**2;
     o('#78343170',hx,y+2,19,4);

@@ -1,3 +1,4 @@
+import { showCredits } from './statistics.js';
 import { setupHints } from './hints.js';
 import { pixelCanvas } from './pixel.js';
 import { caption, icon } from './art.js';
@@ -100,6 +101,8 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     hints.hidden=actions.hidden=true;
     const finished=isOver(state);
     const title=finished?(state.lives?win:loss):'ПАУЗА';
+    get('credits')?.remove();
+    if(finale&&finished&&state.lives)showCredits(panel);
     panel.hidden=false;
     panel.classList.toggle('finished',finished);
     panel.querySelector('h2').setAttribute('aria-label',title);

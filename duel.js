@@ -1,3 +1,4 @@
+import { count } from './statistics.js';
 import { clamp } from './race.js';
 
 export const READY=5, HP=15;
@@ -88,6 +89,7 @@ function finish(s,result,fx){
 function smash(s,fx){
   const b=s.boss,h=s.hero;
   b.landingY=b.y;
+  if(!s.broken.has(b.i)) count('tables');
   s.broken.add(b.i);
   s.impact=s.time;
   s.crack=b.i;

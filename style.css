@@ -314,3 +314,37 @@ h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 
   #hints { font-size:10px }
   #hints dl { gap:.25em .4em; padding:.45em }
 }
+
+#panel:has(#credits) {
+  background:radial-gradient(ellipse at 50% 30%,#30203e,#0c0914 80%);
+  padding:0;
+  gap:3vmin;
+  justify-content:center;
+}
+#panel:has(#credits) h2 { width:min(56vw,50dvh) }
+#credits {
+  font-size:min(4.2vw,4.6dvh,32px);
+  font-weight:bold;
+  color:#fff1d2;
+  text-shadow:0 .12em #130b1e;
+}
+#credits ol { margin:0; padding:0 0 0 2em; width:21.5em; line-height:1.65 }
+#credits li::marker, #credits strong { color:#ffcb54 }
+#credits b { float:right; color:#79efda }
+#credits strong {
+  display:block;
+  text-align:center;
+  border-top:.12em dashed #9a6f84;
+  margin-top:.6em;
+  padding-top:.7em;
+  font-size:1.18em;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #credits li, #credits strong { animation:roll .75s backwards }
+  #credits li:nth-child(2) { animation-delay:.35s }
+  #credits li:nth-child(3) { animation-delay:.7s }
+  #credits li:nth-child(4) { animation-delay:1.05s }
+  #credits li:nth-child(5) { animation-delay:1.4s }
+  #credits strong { animation-delay:2.1s }
+}
+@keyframes roll { from { opacity:0; transform:translateY(1.7em) } }

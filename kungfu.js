@@ -1,3 +1,4 @@
+import { count } from './statistics.js';
 import { clamp } from './race.js';
 
 export const READY=1.8,HP=24;
@@ -88,6 +89,7 @@ function dogs(s,dt,fx){
       d.y=242*(1-(a/1.1)**2);
       if(!d.safe&&s.time-s.sprayed<.42&&Math.abs(d.x-s.x)<34&&d.y>s.y&&d.y<s.y+124){
         d.safe=true;
+        count('dogs');
         d.dir=Math.abs(d.x)>170?-Math.sign(d.x):d.x>=s.x?1:-1;
         fx('bounce');
       }
@@ -107,16 +109,18 @@ function dogs(s,dt,fx){
 }
 
 function tick(s,dt,fx){
+  const prev=s.time;
   s.time+=dt;
   const t=s.time,b=s.boss;
   if(s.outcome){
     const a=t-s.ended;
     if(s.lives){
+      if(prev<s.ended+16.65&&t>=s.ended+16.65)count('puddles');
       for(const [at,sound] of [[.62,'smash'],[7.45,'miss'],[9,'siren'],[12.6,'engine'],[16.65,'splash'],[22.3,'record'],[23.4,'shout']])
         if(a>=at&&a-dt<at)fx(sound);
     }
     if(!s.lives)for(const [at,sound] of [[.45,'laugh'],[1.1,'laugh'],[2.15,'engine'],[4.9,'engine']])if(a>=at&&a-dt<at)fx(sound);
-    s.done=a>=(s.lives?25.8:6.7);
+    s.done=a>=(s.lives?25.8:10.4);
     return;
   }
   if(t<READY)return;

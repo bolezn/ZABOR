@@ -1,3 +1,4 @@
+import { count } from './statistics.js';
 import { clamp } from './race.js';
 
 export const BEGIN=4, FINISH=45;
@@ -51,8 +52,15 @@ export function advance(s,dt,fx){
     if(s.time-s.since>(s.action==='jump'?.96:.83))s.action=null;
     for(const [at,row] of course){
       if(prev>=at||s.time<at)continue;
-      const type=row[Math.round(s.lane)];
+      const lane=Math.round(s.lane),type=row[lane];
+      if(type==='d'&&s.action==='slide'){
+        s.bump={at,lane};
+        count('dogs');
+        fx('bounce');
+        continue;
+      }
       if(type==='.'||('bh'.includes(type)?s.action==='slide':'kdgl'.includes(type)&&lift(s)>.32))continue;
+      if(type==='g')count('puddles');
       s.hurt=s.time;
       fx(type==='g'?'splash':'hurt');
       if(!--s.lives)end(s,'lost',fx);

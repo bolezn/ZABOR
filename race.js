@@ -1,3 +1,4 @@
+import { count } from './statistics.js';
 export const INTRO = 4;
 export const RUN = 33;
 export const FINISH = INTRO + RUN;
@@ -82,6 +83,7 @@ function tick(state, dt, fx) {
   const now=state.time;
   if(prev<1.4 && now>=1.4) fx('horn');
   if(prev<FINISH+2 && now>=FINISH+2) fx(state.lives?'won':'miss');
+  if(!state.lives && prev<FINISH+2.03 && now>=FINISH+2.03) count('puddles');
   if(action && now>=action.end) {
     state.action=null;
     if(state.pending) act(state,state.pending,fx);
@@ -102,12 +104,14 @@ function tick(state, dt, fx) {
     const slide=state.action?.kind==='slide';
     if(slide && (item.type==='sit'||crashed)){
       item.bumpedAt=now;
+      count(crashed?'riders':'dogs');
       fx(crashed?'splash':'bounce');
       continue;
     }
     if(overhead ? slide : height(state)>=clearance) continue;
     item.hit=true;
     state.impact={time:now, pool:item.type==='pool'||item.type==='double'||crashed};
+    if(state.impact.pool) count('puddles');
     if(state.lives) {
       state.lives--;
       fx('hurt');

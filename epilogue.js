@@ -1,3 +1,4 @@
+import { repair } from './repair.js';
 import { local } from './character.js';
 import { glow,wash } from './light.js';
 import { ink,light,letters,shelter } from './street-art.js';
@@ -64,6 +65,7 @@ function audi(p,x,y,riding,t){
 function loss(p,s,a,w){
   const b=s.boss,d=s.x>0?-1:1;
   const dest=d*98;
+  repair(p,a-6.1,w);
   const car=dest-d*(w*.5+219)*(1-ease((a-1.8)/1.52))+d*(w*.5+190)*clamp((a-4.9)/1.6)**2;
   if(a>1.8){
     local(p,car,-16);

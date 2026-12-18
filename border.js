@@ -10,7 +10,7 @@ import { terrain,track } from './frontier.js';
 import { cutscene } from './patrol.js';
 import { BEGIN,course,lift } from './pursuit.js';
 
-function gate(p,row,until,t,c,y,lane,size,scale){
+function gate(p,row,until,t,c,y,lane,size,scale,bumpedLane){
   if(row[0]==='h'){
     local(p,c,y);
     p.ctx.scale(scale,scale);
@@ -26,8 +26,12 @@ function gate(p,row,until,t,c,y,lane,size,scale){
     p.ctx.scale(scale,scale);
     p.oval('#5e283f80',-3,1,22,4);
     if(type==='d'){
-      p.ctx.scale(i===0?-1.35:1.35,1.35);
-      dog(p,0,0,'sit',t,0,i===0?'gold':i===1?'ginger':'patched',until);
+      const bump=i===bumpedLane?clamp(-until/.51):0;
+      const dir=i===0?-1:1;
+      p.ctx.translate(dir*72*bump,-85*Math.sin(bump*Math.PI)-36*bump);
+      p.ctx.rotate(dir*bump*4);
+      p.ctx.scale(dir*1.35,1.35);
+      dog(p,0,0,bump?'run':'sit',t,0,i===0?'gold':i===1?'ginger':'patched',until);
     }else if(type==='g')swamp(p,t);
     else if(type==='l')lounger(p,t);
     else if(type==='c')prickly(p);
@@ -73,7 +77,7 @@ export function makeScene(canvas){
         if(z>5||z<-.51)continue;
         const size=1/(1+z*.91);
         ctx.globalAlpha=clamp((5-z)*1.6)*clamp((z+.51)*4);
-        gate(p,row,z,t,c,H+(y-H)*size,lane,size,size*unit);
+        gate(p,row,z,t,c,H+(y-H)*size,lane,size,size*unit,s.bump?.at===at?s.bump.lane:-1);
       }
       ctx.globalAlpha=1;
       const x=c+(s.lane-1)*lane,jump=lift(s);

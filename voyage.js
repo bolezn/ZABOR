@@ -1,3 +1,4 @@
+import { count } from './statistics.js';
 export const BEGIN=11, FINISH=37, END=45;
 const encounters=[
   [14.5,1,'back'],[14.5,2,'leap'],[16,0,'boat'],[17,2,'swim'],
@@ -39,6 +40,7 @@ export function advance(s,dt,fx){
   s.time=Math.min(END,before+dt);
   const crossed=t=>before<t && s.time>=t;
   for(const [t,name] of cues) if(crossed(t)) fx(name);
+  if(crossed(2.95)) count('puddles');
   if(crossed(41)&&!s.lives) fx('siren');
   if(crossed(44)) fx(s.lives?'won':'miss');
   for(const h of s.hazards){

@@ -1,4 +1,3 @@
-import { boss2 } from './boss2.js';
 import { pixelCanvas } from './pixel.js';
 import { bus } from './street-art.js';
 import { makeBarrel } from './barrel.js';
@@ -43,9 +42,22 @@ export function planeBadge(p){
   p.ctx.drawImage(img.canvas,32,8,31,24);
 }
 
-export function tigerBadge(p){
-  medal(p,'#1f675e');
-  const img=pixelCanvas(68,53);
-  boss2(img,34,103,0);
-  p.ctx.drawImage(img.canvas,31,8,32,25);
+export function fenceBadge(p){
+  medal(p,'#e56a53');
+  const {rect:r,oval:o}=p;
+  const iron='#241932';
+  o('#fff493',50,16,5,5);
+  for(let x=33;x<=58;x+=5){
+    const top=x===33||x===58?10:15;
+    r(iron,x,top,4,30-top);
+    r('#914346',x+1,top+1,2,28-top);
+    r('#ff9749',x+2,top+1,1,28-top);
+  }
+  r(iron,34,12,26);
+  for(const x of [38,46,54])r(iron,x,11,1,3);
+  for(const y of [17,25]){
+    r(iron,32,y,31,3);
+    r('#c7623a',33,y,29);
+    for(let x=34;x<=59;x+=5)r('#ffce72',x,y+1);
+  }
 }

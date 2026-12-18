@@ -1,4 +1,4 @@
-import { busBadge,seaBadge,bossBadge,planeBadge,tigerBadge } from './badges.js';
+import { busBadge,seaBadge,bossBadge,planeBadge,fenceBadge } from './badges.js';
 import { startLevelOne } from './level-1.js';
 import { startLevelTwo } from './level-2.js';
 import { startLevelThree } from './level-3.js';
@@ -23,6 +23,6 @@ export const levels = [
   { id: 2, badge:seaBadge, requires: 1, start: startLevelTwo, preview:'./ocean.gif' },
   { id: 3, badge:bossBadge, requires: 2, start: startLevelThree, preview:'./duel.gif' },
   { id: 4, badge:planeBadge, requires: 3, start: startLevelFour, preview:'./flight.gif' },
-  { id: 5, badge:tigerBadge, requires: 4, start: startLevelFive, preview:'./border.gif' },
+  { id: 5, badge:fenceBadge, requires: 4, start: startLevelFive, preview:'./border.gif' },
   { id: 6, requires: 5, start: startLevelSix }
 ];

@@ -1,3 +1,4 @@
+import { setupHints } from './hints.js';
 import { pixelCanvas } from './pixel.js';
 import { caption, icon } from './art.js';
 import { hearts, progress } from './route.js';
@@ -11,6 +12,10 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     <canvas id="race" aria-label="${title}"></canvas>
     <div id="lives" role="status"><canvas></canvas></div>
     <div id="distance"><canvas></canvas></div>
+    <aside id="hints" aria-label="Управление">
+      <dl id="keyList"></dl>
+      <button type="button" aria-controls="keyList" aria-expanded="true" aria-keyshortcuts="1"><kbd>1</kbd> <span>Скрыть</span></button>
+    </aside>
     <div id="actions">
       <button id="slide">${down}</button>
       <button id="jump">${up}</button>
@@ -32,6 +37,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   pause.title='Пауза';
   get('options').prepend(pause);
   icon(pause,'pause');
+  const hints=get('hints');
   const panel=get('panel'), actions=get('actions');
   if(combat){
     actions.className='combat';
@@ -82,6 +88,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     meter.ctx.clearRect(0,0,125,13);
     if(drawMeter) drawMeter(meter,state);
     else progress(meter,state.time,meterStart,finish);
+    hints.hidden=paused || !!state.outcome || state.time>=finish;
     actions.hidden=paused || !!state.outcome || state.time<begin || state.time>=finish;
   }
 
@@ -90,7 +97,7 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     state.held=0;
     if(finale)state.move=0;
     cancelAnimationFrame(request);
-    actions.hidden=true;
+    hints.hidden=actions.hidden=true;
     const finished=isOver(state);
     const title=finished?(state.lives?win:loss):'ПАУЗА';
     panel.hidden=false;
@@ -177,10 +184,16 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
     });
     listen(track,'lostpointercapture',()=>{swipe=null;});
   }
+  const toggleHints=setupHints(hints,keys,combat,finale,chase,flight,up,down);
   listen(document,'keyup',e=>release(keys[e.code]));
   listen(window,'blur',()=>{state.held=0;if(finale)state.move=0;});
   listen(document,'keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey) return;
+    if(e.code==='Digit1'||e.code==='Numpad1'){
+      e.preventDefault();
+      if(!e.repeat&&!hints.hidden)toggleHints();
+      return;
+    }
     if(e.code==='Escape'||e.code==='KeyP'){
       e.preventDefault();
       if(e.repeat) return;

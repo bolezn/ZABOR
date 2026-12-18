@@ -53,6 +53,39 @@ function tiger(p,s){
   }
 }
 
+function parachute(p,t,age){
+  const fold=clamp((age-1.1)/.23);
+  if(fold>=1)return;
+  const {ctx,line:l,oval:o,rect:r}=p;
+  ctx.save();
+  ctx.globalAlpha*=1-fold;
+  ctx.translate(-2,-18);
+  ctx.rotate(.07*Math.sin(t*7));
+  ctx.scale(1-.48*fold,1-.94*fold);
+  for(const x of [-27,-9,9,27]){
+    const anchor=Math.sign(x)*5;
+    l('#352638',anchor,0,x,-26,2);
+    l('#fff4ca',anchor,0,x,-26);
+  }
+  for(let x=-28;x<=28;x++){
+    const u=x/28;
+    const top=-28-Math.round(19*Math.sqrt(1-u*u));
+    const a=Math.asin(u)*5/Math.PI;
+    const band=Math.round(a);
+    const bottom=-26-Math.round(4*Math.cos((a-band)*Math.PI));
+    const white=Math.abs(band)===1;
+    r(ink,x,top,1,bottom-top+2);
+    if(Math.abs(x)<28){
+      r(white?'#a1cce3':'#ae2441',x,top+2,1,bottom-top-2);
+      r(white?'#fff5cd':'#ff5337',x,top+2,1,(bottom-top-2)*.7);
+      if(Math.abs(a-band)<.4)r(white?'#ffffff':'#ffb043',x,top+2);
+    }
+  }
+  o(ink,0,-47,3,2);
+  r('#ffcb58',-1,-48,3,2);
+  ctx.restore();
+}
+
 function fight(p,s){
   const t=s.time,x=s.x,y=-s.y;
   const {ctx,rect:r,oval:o}=p;
@@ -66,6 +99,7 @@ function fight(p,s){
     ctx.scale(-d.dir*1.18,1.18);
     ctx.globalAlpha=rise;
     if(a<1.1)ctx.rotate(.15*Math.sin(t*12)+(d.safe?-.6:0));
+    parachute(p,t,a);
     if(d.safe)glow(p,0,-12,28,'#ff743395');
     dog(p,0,0,a<1.38?'sit':'run',t,0,d.look,0);
     ctx.restore();

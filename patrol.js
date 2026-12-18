@@ -105,6 +105,56 @@ function wreck(p,x,y,t){
   ctx.restore();
 }
 
+function beyondFence(p,x,y){
+  local(p,x,y);
+  const {rect:r,poly:q,line:l,oval:o,ctx}=p;
+  wash(p,-56,-101,112,101,['#ae689d','#ffac76','#ffe599']);
+  o('#fff7ab',22,-58,11,11);
+  for(let j=-54;j<55;j+=7){
+    const h=12+Math.round(6*Math.sin(j*3));
+    r('#915171',j,-30-h,7,h);
+    r('#ffc97b',j+1,-28-h,3,2);
+  }
+  r('#61506a',-56,-31,112,31);
+  r('#f3b475',-56,-26,112,3);
+  for(let j=-54;j<50;j+=20)r('#f3c993',j,-15,11,2);
+  q('#ffce8b',[-7,-23,8,-23,36,0,-36,0]);
+  for(let i=0;i<4;i++)r('#db955e',-10-i*5,-20+i*6,20+i*10,1);
+  r(ink,-40,-55,62,29);
+  r('#bf6446',-38,-53,58,25);
+  for(const a of [-35,-22,-9,4]){
+    r(ink,a,-48,12,18);
+    wash(p,a+1,-47,10,16,['#ff9541','#fff195','#c96940']);
+    r('#653748',a+5,-47,2,16);
+    r(ink,a,-42,12,2);
+    r(light,a+2,-46,7,2);
+  }
+  r(ink,-11,-49,17,23);
+  r('#467080',-9,-47,13,19);
+  r('#93c7be',-8,-46,11,6);
+  r(light,0,-37,2,4);
+  q(ink,[-43,-48,-36,-61,18,-61,25,-48]);
+  q('#dc2435',[-41,-50,-35,-59,17,-59,23,-50]);
+  r('#ffcc3b',-42,-51,65,2);
+  r('#a51f33',-29,-69,25,19);
+  r('#ed2631',-28,-68,23,16);
+  glow(p,-17,-61,18,'#ffb11665');
+  for(const a of [-26,-18]){
+    for(let i=0;i<12;i++){
+      const d=Math.round(4*Math.sqrt(1-((11-i)/11)**2));
+      for(const sign of [-1,1])r('#ffde24',a+4+d*sign,-66+i,3,2);
+    }
+  }
+  for(const d of [-1,1]){
+    const a=32*d;
+    l('#522d40',a,-27,a+3,-53,3);
+    for(let j=-2;j<=2;j++)l('#255349',a+3,-53,a+3+j*5,-60+j*j*2,3);
+    o('#366244',a,-27,8,4);
+    r('#80a447',a-5,-30,8,2);
+  }
+  ctx.restore();
+}
+
 export function cutscene(p,w,h,s){
   const t=s.time,win=s.outcome==='won',intro=!s.outcome;
   const a=intro?t:t-s.ended;
@@ -128,11 +178,7 @@ export function cutscene(p,w,h,s){
   }
   watch(p,c-125,y-44,1.02,t);
   const right=intro?c+20:w;
-  if(win){
-    r('#381d37',hole-51,y-146,102,105);
-    wash(p,hole-47,y-145,94,105,['#15152c','#5f2c46']);
-    for(let i=0;i<9;i++)r('#251936',hole-47+i*11,y-142,5,96);
-  }
+  if(win) beyondFence(p,hole,y-46);
   for(let x=-5;x<right;x+=11){
     const dx=Math.abs(x+5-hole);
     const gap=win&&dx<49?Math.round(92-dx*.65+Math.sin(x)*8):0;
@@ -153,13 +199,11 @@ export function cutscene(p,w,h,s){
     }
     for(let i=0;i<13;i++)r('#683649',hole-45+i*7,y-50+Math.sin(i)*5,6,9);
     const f=clamp((a-1.6)/2.3);
-    glow(p,hole,y-85,35,'#f6472077');
-    if(a>1&&f<.3)for(const d of [-1,1])l('#ffdd36',hole+d*5,y-84,hole+d*11,y-86,2);
     const hx=c-48-175*(1-clamp(a/1.35))**2;
     o('#78343170',hx,y+2,19,4);
     runner(p,hx,y,a<1.35?t:0,a<1.35?'run':'walk');
     if(f){
-      local(p,hole,y-46+f*49);
+      local(p,hole+26*f,y-46+f*49);
       const scale=.53+.56*f;
       ctx.scale(scale,scale);
       ctx.globalAlpha=clamp(f*4);

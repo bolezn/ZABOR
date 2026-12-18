@@ -2,10 +2,10 @@ import { clamp } from './race.js';
 
 export const BEGIN=4, FINISH=45;
 export const course=[
-  [7,'.d.'],[9,'p..'],[11,'..g'],[13,'.qp'],[15.3,'kbk'],
-  [17.6,'g.r'],[19.3,'.sd'],[21,'pg.'],[22.7,'d.d'],[24.7,'kbk'],
-  [26.7,'q.g'],[28.3,'gs.'],[29.9,'.rd'],[31.5,'p.q'],[33.3,'kbk'],
-  [35.2,'.gd'],[36.7,'gr.'],[38.2,'s.p'],[39.7,'.dq'],[41.5,'kbk'],[43.3,'rg.']
+  [7,'.d.'],[9,'pl.'],[11,'c.g'],[13,'.qp'],[15.3,'kbk'],
+  [17.6,'hc.'],[19.3,'lsd'],[21,'pg.'],[22.7,'dcl'],[24.7,'kbk'],
+  [26.7,'q.g'],[28.3,'hhh'],[29.9,'.rd'],[31.5,'plq'],[33.3,'kbk'],
+  [35.2,'hc.'],[36.7,'grl'],[38.2,'s.p'],[39.7,'hhh'],[41.5,'kbk'],[43.3,'rgc']
 ];
 
 export function create(){
@@ -52,7 +52,7 @@ export function advance(s,dt,fx){
     for(const [at,row] of course){
       if(prev>=at||s.time<at)continue;
       const type=row[Math.round(s.lane)];
-      if(type==='.'||(type==='b'?s.action==='slide':'kdg'.includes(type)&&lift(s)>.32))continue;
+      if(type==='.'||('bh'.includes(type)?s.action==='slide':'kdgl'.includes(type)&&lift(s)>.32))continue;
       s.hurt=s.time;
       fx(type==='g'?'splash':'hurt');
       if(!--s.lives)end(s,'lost',fx);

@@ -1,3 +1,4 @@
+import { prickly,lounger,hammock } from './beachgoers.js';
 import { pixelCanvas } from './pixel.js';
 import { glow,vignette } from './light.js';
 import { local } from './character.js';
@@ -10,6 +11,13 @@ import { cutscene } from './patrol.js';
 import { BEGIN,course,lift } from './pursuit.js';
 
 function gate(p,row,until,t,c,y,lane,size,scale){
+  if(row[0]==='h'){
+    local(p,c,y);
+    p.ctx.scale(scale,scale);
+    hammock(p,t,row[1]==='h');
+    p.ctx.restore();
+    return;
+  }
   const u=Math.sin(until*3.4);
   for(let i=0;i<3;i++){
     const type=row[i];
@@ -21,6 +29,8 @@ function gate(p,row,until,t,c,y,lane,size,scale){
       p.ctx.scale(i===0?-1.35:1.35,1.35);
       dog(p,0,0,'sit',t,0,i===0?'gold':i===1?'ginger':'patched',until);
     }else if(type==='g')swamp(p,t);
+    else if(type==='l')lounger(p,t);
+    else if(type==='c')prickly(p);
     else if(type==='k')child(p,1-i,t,-u);
     else walker(p,'pqrs'.indexOf(type),t);
     p.ctx.restore();

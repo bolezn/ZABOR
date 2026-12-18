@@ -289,11 +289,31 @@ export function onBench(p,x,y,t){
   r('#c8202d',-8,-34,3,13);
   head(p,-5,-47,'#304775');
   if(shout)o(ink,6,-36,2,2);
-  const dx=16-6*sip,dy=-19-16*sip;
-  limb(p,[3,-30],[12,-22],yellow,5);
-  limb(p,[12,-22],[dx,dy],orange,4);
+  const a=14+7*phone,b=-19-16*phone;
+  const elbow=[10+4*phone,-20-5*phone];
+  limb(p,[4,-29],elbow,yellow,5);
+  limb(p,elbow,[a,b+3],orange,4);
+  local(p,a,b);
+  ctx.rotate(.2+phone*.97);
+  r(ink,-4,-8,9,17);
+  r('#4ebbea',-3,-6,7,13);
+  r('#153456',-2,-5,5,11);
+  r(light,-1,7,3);
+  if(phone===1){
+    o('#ff3651',0,4,1+Number(Math.sin(t*14)>0),1);
+    for(let i=0;i<4;i++){
+      const n=shout?Math.round(1+Math.sin(t*19+i*2)):0;
+      r('#92ffdb',-n,-5+2*i,1+2*n);
+    }
+  }
+  ctx.restore();
+  o(skin,a,b+4,3,3);
+  r('#ffdc97',a-2,b+2,4,2);
+  const dx=-9+25*sip,dy=-17-13*sip;
+  limb(p,[-4,-30],[-10+15*sip,-22],yellow,5);
+  limb(p,[-10+15*sip,-22],[dx,dy],orange,4);
   local(p,dx,dy);
-  ctx.rotate(.3+1.55*sip);
+  ctx.rotate(-.16-.87*sip);
   r(ink,-2,-10,5,7);
   r(ink,-5,-5,11,14);
   r('#93dedf',-1,-9,3,6);
@@ -305,12 +325,5 @@ export function onBench(p,x,y,t){
   r('#cc2629',-1,-10,3,2);
   ctx.restore();
   o(skin,dx,dy,3,3);
-  const a=-8+3*phone,b=-19-20*phone;
-  limb(p,[-5,-29],[-12,-22-7*phone],yellow,5);
-  limb(p,[-12,-22-7*phone],[a,b],orange,4);
-  r(ink,a-3,b-6,7,13);
-  r('#76d9fa',a-2,b-4,5,8);
-  r(light,a-1,b-4,3);
-  o(skin,a-2,b+3,3,3);
   ctx.restore();
 }

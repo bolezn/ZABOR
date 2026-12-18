@@ -112,7 +112,7 @@ function tick(s,dt,fx){
   if(s.outcome){
     const a=t-s.ended;
     if(s.lives){
-      for(const [at,sound] of [[.62,'smash'],[7.45,'miss'],[9,'siren'],[12.6,'engine'],[16.65,'splash'],[22.3,'ring'],[23.4,'shout']])
+      for(const [at,sound] of [[.62,'smash'],[7.45,'miss'],[9,'siren'],[12.6,'engine'],[16.65,'splash'],[22.3,'record'],[23.4,'shout']])
         if(a>=at&&a-dt<at)fx(sound);
     }
     if(!s.lives)for(const [at,sound] of [[.45,'laugh'],[1.1,'laugh'],[2.15,'engine'],[4.9,'engine']])if(a>=at&&a-dt<at)fx(sound);

@@ -49,10 +49,9 @@ function deer(p,s){
   const {ctx}=p;
   const facing=won?(col(b.i)<240?-1:1):s.hero.x<b.x?1:-1;
   ctx.scale(facing*.69,.69);
-  const fall=won?clamp((age-.72)/.6):0;
-  ctx.translate(0,-18*fall-30*angle);
-  ctx.rotate(-Math.PI*.5*(angle+fall));
-  const pose={kneel:won?clamp(age*2.7):0};
+  ctx.translate(0,-30*angle);
+  ctx.rotate(-Math.PI*.5*angle);
+  const pose=won?{kneel:clamp(age*2.7),cry:Math.max(0,age-.38)}:{};
   if(!won&&s.phase==='hammer'){
     const lift=clamp(a*5)-clamp((a-.34)/.14);
     pose.hands=[[-10,-6-78*lift],[5,-6-78*lift]];
@@ -111,13 +110,16 @@ function actors(p,s){
     kneeling(p,h.x,mix(h.fallY,surface(s,h.i),(t-s.ended)*5),s.face,clamp((t-s.ended)*4));
   } else if(s.outcome==='won'){
     const a=t-s.ended,f=clamp((a-1.3)/1.2),dir=col(b.i)<240?1:-1;
-    const x=mix(h.x,col(b.i)+dir*45,f),y=mix(h.fallY,surface(s,b.i),f)-Math.sin(f*Math.PI)*42;
+    const x=mix(h.x,col(b.i)+dir*39,f),y=mix(h.fallY,surface(s,b.i),f)-Math.sin(f*Math.PI)*42;
     local(p,x,y);
     p.ctx.scale(x<col(b.i)?1:-1,1);
     if(a>2.5&&a<3.45){
       kneeling(p,0,0,1,1);
-      p.rect(light,14,-7-10*clamp((a-2.8)*3),15,8);
-      p.rect('#207d85',14,-7-10*clamp((a-2.8)*3),15,2);
+      const take=clamp((a-2.65)*2);
+      const tx=24-13*take,ty=-16-12*take;
+      p.rect(ink,tx-1,ty-1,17,10);
+      p.rect(light,tx,ty,15,8);
+      p.rect('#207d85',tx,ty,15,2);
     } else runner(p,0,0,f>0&&f<1?t:0,f>0&&f<1?'jump':'walk');
     p.ctx.restore();
     if(a>=3.45&&!s.done) ticket(p,a-3.45);

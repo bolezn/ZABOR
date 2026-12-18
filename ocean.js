@@ -1,3 +1,4 @@
+import { lifeguard } from './lifeguard.js';
 import { seascape } from './lagoon.js';
 import { vignette } from './light.js';
 import { pixelCanvas } from './pixel.js';
@@ -60,6 +61,7 @@ export function makeScene(canvas,finale=ending){
       departure(p,t);
       ctx.restore();
     }
+    lifeguard(p,w,t);
     lanes(p,w,t);
     if(t>=35.9) island(p,beachX,w,t);
     const reach=w-anchor-36;

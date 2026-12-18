@@ -127,10 +127,8 @@ function mexico(p,a,w,h,c,g){
   r(ink,45,-145,133,61);
   r(light,47,-143,129,57);
   r('#096550',49,-141,125,53);
-  letters(p,'МЕКСИКА',70,-119,light,2);
-  letters(p,'США',101,-100);
-  p.line(light,79,-97,95,-97,2);
-  p.poly(light,[73,-96,82,-101,82,-91]);
+  letters(p,'WELCOME TO',53,-119,light,2);
+  letters(p,'MEXICA',77,-101,light,2);
   for(let i=0;i<3;i++)r(['#00844c',light,'#d82a33'][i],96+i*10,-138,10,16);
   o('#a06829',111,-130,3,3);
   const x=mix(-165,4,ease((a-4.72)/1.45));
@@ -167,8 +165,9 @@ function stop(p,a,w,h,c,g){
   shelter(p,-73,-9);
   puddle(p,-38,3,a,39);
   if(!close){
-    const car=84-(w*.5+212)*(1-ease((a-14.4)/1.48))+(w*.5+63)*clamp((a-16.7)/1.65)**2;
+    const car=84-(w*.5+212)*(1-ease((a-14.4)/1.48))+(w*.5+63)*clamp((a-17.45)/1.28)**2;
     truck(p,car,-18,a);
+    if(a>=15.62&&a<17.45)bubble(p,car-3,-103,'ВАЖНО ПОНИМАТЬ!',2);
     if(a>=15.88){
       const f=clamp((a-15.88)/.77);
       const x=mix(59,-46,f);

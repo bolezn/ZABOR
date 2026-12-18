@@ -188,7 +188,7 @@ h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 
 #actions button:active, #panel button:active { filter:brightness(1.3) }
 #actions button:hover { color:#fff9dd }
 @media (min-aspect-ratio: 1/1){
-  #actions:not(.combat):not(.flight) button { min-width:max(11vw,8em) }
+  #actions:not(.combat):not(.flight):not(.chase) button { min-width:max(11vw,8em) }
 }
 #actions.combat #left, #actions.combat #right, #actions.flight #fire {
   background:linear-gradient(to bottom,#d95438 0 48%,#bd363c 48% 100%);
@@ -248,3 +248,8 @@ h2 { width: calc(140 * var(--unit)); margin: calc(9 * var(--unit)) auto calc(10 
 #actions.flight #fire {
   flex:1.55;
 }
+#race:has(~ #actions.chase) { pointer-events:auto }
+#actions.chase { gap:1.5vw; bottom:max(3dvh,env(safe-area-inset-bottom)) }
+#actions.chase button { padding:.35em; min-width:0; flex:1; max-width:18dvh; font-size:clamp(12px,2.4vmin,25px) }
+#actions.chase #east { margin-right:auto }
+#actions.chase #slide, #actions.chase #jump { flex:1.35 }

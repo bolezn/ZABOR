@@ -1,0 +1,62 @@
+import { clamp } from './race.js';
+
+export const BEGIN=4, FINISH=45;
+export const course=[
+  [7,'.d.'],[9,'p..'],[11,'..g'],[13,'.qp'],[15.3,'kbk'],
+  [17.6,'g.r'],[19.3,'.sd'],[21,'pg.'],[22.7,'d.d'],[24.7,'kbk'],
+  [26.7,'q.g'],[28.3,'gs.'],[29.9,'.rd'],[31.5,'p.q'],[33.3,'kbk'],
+  [35.2,'.gd'],[36.7,'gr.'],[38.2,'s.p'],[39.7,'.dq'],[41.5,'kbk'],[43.3,'rg.']
+];
+
+export function create(){
+  return {time:0,lives:3,lane:1,target:1,action:null,since:-2,hurt:-2,outcome:null,done:false};
+}
+
+export function act(s,key,fx){
+  if(s.time<BEGIN||s.outcome)return;
+  if(key==='west'||key==='east'){
+    const next=Math.max(0,Math.min(2,s.target+(key==='west'?-1:1)));
+    if(next!==s.target)fx('move');
+    s.target=next;
+  }else if(!s.action){
+    s.action=key;
+    s.since=s.time;
+    fx(key);
+  }
+}
+
+export function lift(s){
+  return s.action==='jump'?Math.sin(Math.PI*clamp((s.time-s.since)/.96)):0;
+}
+
+function end(s,result,fx){
+  s.outcome=result;
+  s.ended=s.time;
+  s.action=null;
+  fx(result==='won'?'won':'siren');
+}
+
+export function advance(s,dt,fx){
+  while(dt>0&&!s.done){
+    const step=Math.min(1/120,dt);
+    dt-=step;
+    const prev=s.time;
+    s.time+=step;
+    if(s.outcome){
+      s.done=s.time-s.ended>=(s.lives?5:3.2);
+      continue;
+    }
+    if(prev<1.6&&s.time>=1.6)fx('siren');
+    s.lane+=Math.sign(s.target-s.lane)*Math.min(step*4.8,Math.abs(s.target-s.lane));
+    if(s.time-s.since>(s.action==='jump'?.96:.83))s.action=null;
+    for(const [at,row] of course){
+      if(prev>=at||s.time<at)continue;
+      const type=row[Math.round(s.lane)];
+      if(type==='.'||(type==='b'?s.action==='slide':'kdg'.includes(type)&&lift(s)>.32))continue;
+      s.hurt=s.time;
+      fx(type==='g'?'splash':'hurt');
+      if(!--s.lives)end(s,'lost',fx);
+    }
+    if(s.time>=FINISH)end(s,'won',fx);
+  }
+}

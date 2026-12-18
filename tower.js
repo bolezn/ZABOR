@@ -2,7 +2,7 @@ import { pixelCanvas } from './pixel.js';
 
 const dark='#21192f', iron='#40263e', rust='#824044', edge='#e27a45';
 
-function structure(p) {
+export function structure(p) {
   const {rect:r,line:l,poly:q}=p;
   // Stagger the rear braces so they remain visible through the front frame.
   for(const s of [-1,1]) {

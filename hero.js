@@ -219,3 +219,52 @@ export function grip(p,x,y){
     p.rect('#bf6244',a,y,1,2);
   }
 }
+
+export function fromBehind(p,x,y,t,pose,lean){
+  local(p,x,y);
+  const {rect:r,oval:o,line:l,ctx}=p;
+  const slide=pose==='slide',jump=pose==='jump',stride=Math.sin(t*16);
+  ctx.rotate(lean*.22);
+  if(slide)ctx.scale(1,.44);
+  for(const d of [-1,1]){
+    const foot=d*(slide?12:6),lift=jump?(d===1?10:4):Math.max(0,d*stride)*12;
+    limb(p,[4*d,-21],[foot,-5-lift],navy,7);
+    o(ink,foot,-4-lift,5,4);
+    r('#e13a36',foot-4,-6-lift,9,5);
+    r(light,foot-4,-3-lift,9,2);
+    r('#923449',foot-3,-5-lift,6);
+  }
+  ctx.translate(0,jump?0:-Math.round(Math.abs(stride)*3));
+  for(const d of [-1,1]){
+    const dy=jump?-42:slide?-16:-24+d*stride*8;
+    limb(p,[d*8,-33],[d*15,dy],yellow,6);
+    o(ink,d*16,dy,4,4);
+    o(skin,d*16,dy,3,3);
+  }
+  r(ink,-11,-38,23,21);
+  r(orange,-9,-37,19,18);
+  r(yellow,-8,-36,17,15);
+  o(ink,0,-46,11,11);
+  r('#6c3534',-8,-48,17,10);
+  for(const d of [-1,1])o(skin,d*10,-43,2,3);
+  o(ink,0,-52,11,7);
+  o('#385584',0,-52,10,6);
+  r('#7797cf',-6,-57,11,2);
+  r('#273555',-9,-52,19,5);
+  r(ink,-4,-51,9,4);
+  r('#ffc950',-4,-48,9,2);
+  r(ink,-9,-41,19,6);
+  r('#f23c33',-8,-40,17,4);
+  for(let i=0;i<19;i++){
+    const u=-4-i*.8+Math.sin(i*.22+t*10)*3;
+    r('#7b2234',u-1,-40+i,6,2);
+    r('#ff4931',u,-40+i,4,2);
+  }
+  r(ink,-7,-35,15,16);
+  r('#874033',-5,-34,11,14);
+  r('#d36628',-5,-33,11,6);
+  r('#ffc351',-4,-33,9,2);
+  l(ink,-6,-27,6,-27,2);
+  r('#ffdc80',-1,-28,3,4);
+  ctx.restore();
+}

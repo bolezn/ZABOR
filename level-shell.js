@@ -4,7 +4,7 @@ import { hearts, progress } from './route.js';
 
 export function startLevel({ stage, exit, fx, complete, playNext }, {
   title, makeScene, create, advance, act, finish=Infinity, end, begin=0,
-  combat=false, flight=false, drawMeter, isOver=s=>s.time>=end,
+  combat=false, flight=false, chase=false, drawMeter, isOver=s=>s.time>=end,
   up='Прыжок', down='Подкат', win='УСПЕЛ!', loss='ОПОЗДАЛ!', meterStart=4
 }) {
   stage.innerHTML = `
@@ -40,6 +40,14 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
       <button id="west" aria-label="Прыгнуть влево">← A</button>
       <button id="east" aria-label="Прыгнуть вправо">D →</button>
       <button id="jump">▲ Вверх</button><button id="slide">▼ Вниз</button>`;
+  }
+  if(chase){
+    actions.className='chase';
+    actions.innerHTML=`
+      <button id="west" aria-label="Влево">◀ A</button>
+      <button id="east" aria-label="Вправо">D ▶</button>
+      <button id="slide">▼ Подкат</button>
+      <button id="jump">▲ Прыжок</button>`;
   }
   if(flight){
     actions.className='flight';
@@ -140,6 +148,23 @@ export function startLevel({ stage, exit, fx, complete, playNext }, {
   }
   const keys=flight?{KeyA:'west',ArrowLeft:'west',KeyD:'east',ArrowRight:'east',Space:'fire'}:{ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
   if(combat) Object.assign(keys,{ArrowLeft:'west',KeyA:'west',ArrowRight:'east',KeyD:'east',KeyQ:'left',KeyE:'right'});
+  if(chase){
+    Object.assign(keys,{ArrowLeft:'west',KeyA:'west',ArrowRight:'east',KeyD:'east'});
+    const track=get('race');
+    let swipe;
+    listen(track,'pointerdown',e=>{
+      swipe=e;
+      track.setPointerCapture(e.pointerId);
+    });
+    listen(track,'pointermove',e=>{
+      if(swipe?.pointerId!==e.pointerId)return;
+      const x=e.clientX-swipe.clientX,y=e.clientY-swipe.clientY;
+      if(Math.max(Math.abs(x),Math.abs(y))<23)return;
+      swipe=null;
+      command(Math.abs(x)>Math.abs(y)?(x<0?'west':'east'):(y<0?'jump':'slide'));
+    });
+    listen(track,'lostpointercapture',()=>{swipe=null;});
+  }
   listen(document,'keyup',e=>release(keys[e.code]));
   listen(window,'blur',()=>{state.held=0;});
   listen(document,'keydown',e=>{

@@ -123,7 +123,8 @@ function fight(p,s){
   const spray=t-s.sprayed;
   if(spray<.42){
     const h=y-(s.low?20:47);
-    limb(p,[x,y-(s.low?12:29)],[x-8,h+2],'#ffb53b',5);
+    limb(p,[x,y-(s.low?12:29)],[x-8,h+2],skin,5);
+    limb(p,[x,y-(s.low?12:29)],[x-4,h+10],'#a54bcb',6);
     r(ink,x-12,h-8,8,14);
     r('#e22d38',x-11,h-6,6,9);
     r(light,x-10,h-4,4,3);

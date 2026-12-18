@@ -1,18 +1,19 @@
+import {face as slet,shirt} from './slet.js';
 import { ink,light } from './street-art.js';
 import { clamp } from './race.js';
-import { local, limb, head, skin, navy } from './character.js';
+import { local, limb, skin } from './character.js';
 
-const orange='#e67519', yellow='#ffc32a';
+const violet='#a54bcb', plum='#702e93', denim='#3966a7';
 
 function boot(p,x,y){
   p.rect(ink,x-3,y-2,10,5);
-  p.rect('#d44435',x-2,y-2,6,3);
-  p.rect('#ff7050',x-2,y-2,4);
-  p.rect(light,x+1,y-1,2);
-  p.rect(light,x-2,y+1,8);
+  p.rect('#874332',x-2,y-2,8,3);
+  p.rect('#d37839',x-2,y-2,4);
+  p.rect('#ffce56',x+1,y-1,3);
+  p.rect(ink,x-2,y+1,8);
 }
 
-export function runner(p,x,y,t,pose='run') {
+export function runner(p,x,y,t,pose='run',aiming=false) {
   local(p,x,y);
   const {rect:r,line:l,oval:o}=p;
   const walking=pose==='walk', jump=pose==='jump', slide=pose==='slide';
@@ -23,9 +24,9 @@ export function runner(p,x,y,t,pose='run') {
   function leg(side){
     const stride=side*step;
     const knee=slide?[8,-6]:[3+stride*swing*.68,hip+8-Math.max(0,stride)*(jump?10:4)];
-    const ankle=slide?[17,-3]:[stride*swing-2,-3-(jump?9:Math.max(0,side*Math.cos(a))* (walking?5:10))];
-    limb(p,[0,hip],knee,side>0?navy:ink);
-    limb(p,knee,ankle,side>0?navy:ink);
+    const ankle=aiming&&walking?[side*5-1,-3]:slide?[17,-3]:[stride*swing-2+side*2,-3-(jump?9:Math.max(0,side*Math.cos(a))* (walking?5:10))];
+    limb(p,[0,hip],knee,side>0?denim:'#283a68');
+    limb(p,knee,ankle,side>0?denim:'#283a68');
     if(side>0){
       l('#5276a4',knee[0]+1,knee[1]-1,ankle[0]+1,ankle[1]-1);
       r('#85b7d1',knee[0],knee[1]-2,3);
@@ -37,12 +38,10 @@ export function runner(p,x,y,t,pose='run') {
     const stride=-side*step;
     const elbow=[chestX+stride*9-1,chestY+7];
     const hand=slide?[3,-5]:[elbow[0]+7,elbow[1]-4-stride*5];
-    limb(p,[chestX,chestY],elbow,side>0?yellow:orange);
-    limb(p,elbow,hand,side>0?yellow:orange);
-    if(side>0){
-      l('#fff284',chestX+1,chestY,elbow[0]+1,elbow[1]);
-      l('#c34b25',elbow[0]-1,elbow[1]+1,hand[0],hand[1]+1);
-    }
+    limb(p,[chestX-3,chestY],elbow,side>0?'#933cc4':'#552872',6);
+    limb(p,elbow,hand,skin,4);
+    l('#ef8cb0',chestX-4,chestY-1,elbow[0]-1,elbow[1]-2,2);
+    r('#421449',chestX-4,chestY,3,2);
     o(ink,...hand,3,3);
     o(skin,...hand,2,2);
     r('#fff0b0',hand[0],hand[1]-2,2);
@@ -50,31 +49,14 @@ export function runner(p,x,y,t,pose='run') {
   leg(-1);
   arm(-1);
   leg(1);
-  limb(p,[0,hip-1],[chestX,chestY],orange,12);
-  limb(p,[2,hip-2],[chestX+1,chestY],yellow,9);
-  if(!slide) {
-    r(ink,chestX-12,chestY,8,13);
-    r('#824636',chestX-11,chestY+1,6,10);
-    r('#dd7745',chestX-11,chestY+6,5,2);
-    r('#ffb45e',chestX-10,chestY+2,4);
-    r('#4c2835',chestX-11,chestY+6,6,2);
-    r('#ffd370',chestX-9,chestY+6,2,2);
-    l('#c14a25',chestX-3,chestY,0,hip-1,2);
-    l('#fff597',chestX+4,chestY+3,5,hip-1);
-    r('#8f392d',-4,hip+3,11,2);
-    r('#fff297',2,hip+3,3);
-  }
-  const flap=Math.sin(t*19)*2;
-  const tip=chestY-5+flap;
-  l(ink,chestX-15,tip,chestX-23,tip-1-flap*1.35,4);
-  l('#cb2132',chestX-15,tip+1,chestX-22,tip-flap*1.35,2);
-  l(ink,chestX-6,chestY-4,chestX-19,chestY-6+flap,4);
-  l('#ff4931',chestX-6,chestY-3,chestX-19,chestY-5+flap,2);
-  head(p,chestX+(slide?-7:-4),chestY-(slide?15:16),'#2d425e');
-  r(ink,chestX-6,chestY-5,14,5);
-  r('#ef3529',chestX-5,chestY-4,12,3);
-  r('#ff6944',chestX-5,chestY-4,9);
-  arm(1);
+  shirt(p,chestX,chestY,hip);
+  if(slide){
+    local(p,chestX-5,chestY);
+    p.ctx.rotate(-.53);
+    slet(p,0,0);
+    p.ctx.restore();
+  }else slet(p,chestX+1,chestY-4);
+  if(!aiming)arm(1);
   p.ctx.restore();
 }
 
@@ -106,13 +88,13 @@ export function defeat(p,x,g,age){
 
   for(const k of [4,8]){
     const knee=point(k), ankle=point(k+2);
-    const color=k===4?ink:navy;
+    const color=k===4?ink:denim;
     limb(p,hip,knee,color,5);
     limb(p,knee,ankle,color);
     if(age<1.88) boot(p,...ankle);
     else {
       r(ink,ankle[0]-5,ankle[1]-3,8,6);
-      r('#cd3833',ankle[0]-4,ankle[1]-2,5,4);
+      r('#914a2d',ankle[0]-4,ankle[1]-2,5,4);
       r(light,ankle[0]-4,ankle[1]+1,6);
     }
   }
@@ -120,40 +102,24 @@ export function defeat(p,x,g,age){
   function arm(k,colour){
     const elbow=point(k),hand=point(k+2);
     limb(p,shoulder,elbow,colour);
-    limb(p,elbow,hand,colour);
+    limb(p,elbow,hand,skin);
     o(colour,...elbow,2,2);
     const planted=k===16&&age>=2.16;
     o(ink,...hand,planted?4:3,planted?2:3);
     o(skin,...hand,planted?3:2,planted?1:2);
   }
-  arm(12,orange);
-  limb(p,hip,shoulder,orange,12);
-  limb(p,[hx+1,hy-1],[sx+1,sy],yellow,9);
+  arm(12,plum);
+  local(p,hx,hy);
+  p.ctx.rotate(Math.atan2(sx-hx,hy-sy));
+  shirt(p,0,-Math.hypot(sx-hx,hy-sy),0);
+  p.ctx.restore();
   const lean=clamp((age-1.45)/1.2);
-  const packX=Math.round(sx-11-3*lean),packY=Math.round(sy-6*lean);
-  r(ink,packX,packY,9,13);
-  r('#974737',packX+1,packY+1,7,10);
-  r('#ed8b48',packX+1,packY+6,6,2);
-  l(ink,sx-5,sy-4,packX-5,sy-2+lean*5,4);
-  l('#ff4931',sx-5,sy-3,packX-5,sy-1+lean*5,2);
   const bow=clamp((age-2.36)/1.14);
-  if(bow<.57) head(p,Math.round(sx-4+lean*3+bow*3),Math.round(sy-15+lean*2+bow*4),'#2d425e');
-  else p.sprite([
-    '....#####......',
-    '...#bbccc##....',
-    '..#bbcccccc#...',
-    '..#ccccccccc#..',
-    '.####cccccccc#.',
-    '.#hh####ccccc#.',
-    '.#hhsssb#######',
-    '..#hsssssss#...',
-    '...#ssss##sw#..',
-    '....#sssss##...',
-    '.....#####.....'
-  ],{'#':ink,b:'#6383a5',c:'#2d425e',h:'#602c37',s:skin,w:'#ffdda1'},sx+1,sy-12+Math.round(bow*3));
-  r(ink,sx-6,sy-5,13,5);
-  r('#ef3529',sx-5,sy-4,11,3);
-  arm(16,yellow);
+  local(p,sx+1+lean*5,sy-4+bow*4);
+  p.ctx.rotate(lean*.36+bow*.62);
+  slet(p,0,0);
+  p.ctx.restore();
+  arm(16,violet);
   p.ctx.restore();
 }
 
@@ -174,9 +140,11 @@ export function pistol(p,x,y){
 export function armed(p,x,y,face,jumping,recoil,runTime=0){
   local(p,x,y);
   p.ctx.scale(face,1);
-  runner(p,0,0,runTime,jumping?'jump':runTime?'run':'walk');
+  runner(p,0,0,runTime,jumping?'jump':runTime?'run':'walk',true);
   const dx=16-Math.round(4*recoil);
-  limb(p,[0,-31],[dx,-26],yellow,5);
+  limb(p,[0,-31],[dx,-26],skin,4);
+  limb(p,[-3,-31],[4,-29],violet,6);
+  p.rect('#ff97b1',-4,-32,7,2);
   pistol(p,dx+2,-27);
   p.oval(ink,dx,-24,4,3);
   p.oval(skin,dx,-24,3,2);
@@ -193,19 +161,14 @@ export function kneeling(p,x,y,face,lean=0){
   const sx=3+lean*6,sy=-23+lean*6;
   for(const d of [-1,1]){
     const knee=[d*4+5,-3],foot=[d*4-7,-3];
-    limb(p,[0,-11],knee,navy,5);
-    limb(p,knee,foot,navy,4);
+    limb(p,[0,-11],knee,denim,5);
+    limb(p,knee,foot,denim,4);
     boot(p,...foot);
   }
-  limb(p,[0,-11],[sx,sy],orange,12);
-  limb(p,[1,-11],[sx+1,sy],yellow,9);
-  p.rect(ink,sx-12,sy-2,7,12);
-  p.rect('#a45136',sx-11,sy,5,8);
-  head(p,sx-4,sy-14,'#2d425e');
-  p.rect(ink,sx-7,sy-5,15,5);
-  p.rect('#ef3529',sx-6,sy-4,13,3);
-  limb(p,[sx,sy],[sx+5,-9],yellow);
-  limb(p,[sx+5,-9],[sx+8+lean*6,-5],yellow);
+  shirt(p,sx,sy,-11);
+  slet(p,sx+2,sy-4);
+  limb(p,[sx,sy],[sx+4,sy+6],violet,5);
+  limb(p,[sx+4,sy+6],[sx+8+lean*6,-5],skin);
   p.oval(skin,sx+8+lean*6,-5,2,2);
   p.ctx.restore();
 }
@@ -228,44 +191,46 @@ export function fromBehind(p,x,y,t,pose,lean){
   if(slide)ctx.scale(1,.44);
   for(const d of [-1,1]){
     const foot=d*(slide?12:6),lift=jump?(d===1?10:4):Math.max(0,d*stride)*12;
-    limb(p,[4*d,-21],[foot,-5-lift],navy,7);
+    limb(p,[4*d,-21],[foot,-5-lift],denim,7);
     o(ink,foot,-4-lift,5,4);
-    r('#e13a36',foot-4,-6-lift,9,5);
-    r(light,foot-4,-3-lift,9,2);
-    r('#923449',foot-3,-5-lift,6);
+    r('#91442e',foot-4,-6-lift,9,5);
+    r(ink,foot-4,-3-lift,9,2);
+    r('#dda34a',foot-3,-5-lift,6);
   }
   ctx.translate(0,jump?0:-Math.round(Math.abs(stride)*3));
   for(const d of [-1,1]){
     const dy=jump?-42:slide?-16:-24+d*stride*8;
-    limb(p,[d*8,-33],[d*15,dy],yellow,6);
+    limb(p,[d*8,-33],[d*15,dy],skin,5);
+    limb(p,[d*8,-33],[d*12,(dy-33)/2],violet,7);
+    r('#ffada7',d*12-2,(dy-33)/2,5,2);
     o(ink,d*16,dy,4,4);
     o(skin,d*16,dy,3,3);
   }
   r(ink,-11,-38,23,21);
-  r(orange,-9,-37,19,18);
-  r(yellow,-8,-36,17,15);
+  r(plum,-9,-37,19,18);
+  r(violet,-8,-36,17,15);
+  r('#dd74cf',-9,-30,19,4);
+  r('#ffad9c',-9,-26,19,5);
+  o('#fff29a',4,-25,3,3);
+  r('#df77ae',-9,-23,19,2);
+  for(const [a,b] of [[-4,-30],[6,-27]]){
+    l('#34143e',a,b,a-2,-20,2);
+    for(const d of [-1,1]){
+      l('#34143e',a,b,a+d*3,b-3,2);
+      l('#34143e',a,b,a+d*4,b+1,2);
+    }
+  }
   o(ink,0,-46,11,11);
   r('#6c3534',-8,-48,17,10);
   for(const d of [-1,1])o(skin,d*10,-43,2,3);
   o(ink,0,-52,11,7);
-  o('#385584',0,-52,10,6);
-  r('#7797cf',-6,-57,11,2);
-  r('#273555',-9,-52,19,5);
-  r(ink,-4,-51,9,4);
-  r('#ffc950',-4,-48,9,2);
-  r(ink,-9,-41,19,6);
-  r('#f23c33',-8,-40,17,4);
-  for(let i=0;i<19;i++){
-    const u=-4-i*.8+Math.sin(i*.22+t*10)*3;
-    r('#7b2234',u-1,-40+i,6,2);
-    r('#ff4931',u,-40+i,4,2);
-  }
-  r(ink,-7,-35,15,16);
-  r('#874033',-5,-34,11,14);
-  r('#d36628',-5,-33,11,6);
-  r('#ffc351',-4,-33,9,2);
-  l(ink,-6,-27,6,-27,2);
-  r('#ffdc80',-1,-28,3,4);
+  o('#11111b',0,-52,10,6);
+  r('#383347',-6,-57,10,1);
+  r('#211e32',-9,-52,19,5);
+  r('#8d4932',-4,-50,9,4);
+  r('#0c0b17',-8,-48,17,2);
+  r('#ffc950',2,-48,3,2);
+  r('#612b85',-9,-39,19,3);
   ctx.restore();
 }
 
@@ -277,22 +242,19 @@ export function onBench(p,x,y,t){
   const shout=t>3.2;
   for(const d of [-1,1]){
     const k=5*d;
-    limb(p,[0,-17],[k+5,-15],navy,6);
-    limb(p,[k+5,-15],[k+7,-4],navy,5);
+    limb(p,[0,-17],[k+5,-15],denim,6);
+    limb(p,[k+5,-15],[k+7,-4],denim,5);
     boot(p,k+8,-3);
   }
   const bob=shout?Math.round(Math.sin(t*21)*1.6):0;
   ctx.translate(0,bob);
-  limb(p,[0,-20],[1,-31],yellow,12);
-  r(ink,-7,-37,16,5);
-  r('#ff392c',-6,-36,14,3);
-  r('#c8202d',-8,-34,3,13);
-  head(p,-5,-47,'#304775');
-  if(shout)o(ink,6,-36,2,2);
+  shirt(p,1,-31,-20);
+  slet(p,1,-35);
+  if(shout)o(ink,6,-38,3,3);
   const a=14+7*phone,b=-19-16*phone;
   const elbow=[10+4*phone,-20-5*phone];
-  limb(p,[4,-29],elbow,yellow,5);
-  limb(p,elbow,[a,b+3],orange,4);
+  limb(p,[4,-29],elbow,violet,5);
+  limb(p,elbow,[a,b+3],skin,4);
   local(p,a,b);
   ctx.rotate(.2+phone*.97);
   r(ink,-4,-8,9,17);
@@ -310,8 +272,8 @@ export function onBench(p,x,y,t){
   o(skin,a,b+4,3,3);
   r('#ffdc97',a-2,b+2,4,2);
   const dx=-9+25*sip,dy=-17-13*sip;
-  limb(p,[-4,-30],[-10+15*sip,-22],yellow,5);
-  limb(p,[-10+15*sip,-22],[dx,dy],orange,4);
+  limb(p,[-4,-30],[-10+15*sip,-22],violet,5);
+  limb(p,[-10+15*sip,-22],[dx,dy],skin,4);
   local(p,dx,dy);
   ctx.rotate(-.16-.87*sip);
   r(ink,-2,-10,5,7);

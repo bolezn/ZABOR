@@ -1,3 +1,4 @@
+import {face as pilot} from './slet.js';
 import { glow,glint } from './light.js';
 import { ink,light,letters } from './street-art.js';
 import { local } from './character.js';
@@ -21,9 +22,10 @@ export function sidePlane(p,x,y,t,gear,occupied){
   q(blue,[5,-12,10,-24,30,-24,43,-11]);
   q('#61c3d6',[26,-23,30,-23,40,-13,28,-13]);
   if(occupied){
-    o('#ffae70',17,-17,5,5);
-    r(ink,12,-23,10,4);
-    r(ink,20,-18,2,2);
+    local(p,18,-13);
+    ctx.scale(.54,.54);
+    pilot(p,0,0);
+    ctx.restore();
   }
   q(red,[-72,-3,44,-12,61,-10,62,7,47,14,7,14,-72,1]);
   q(dark,[-50,2,54,4,50,12,5,14]);

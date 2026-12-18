@@ -1,6 +1,7 @@
+import {bus,DOOR} from './bus.js';
 import { pixelCanvas,randomSource } from './pixel.js';
 import { wash } from './light.js';
-import { ink,light,letters,bus,DOOR,shelter } from './street-art.js';
+import { ink,light,letters,shelter } from './street-art.js';
 import { local,skin,limb } from './character.js';
 import { runner,defeat } from './hero.js';
 import { puddle,splash } from './runners.js';
@@ -202,7 +203,7 @@ export function departure(p,t){
   q('#41283f80',[-31,-8,55,-8,30,4,-63,4]);
   shelter(p,16,-10);
   const drive=-520*(1-clamp(t/1.65))**2;
-  bus(p,drive-DOOR,-1,t>1.7,t*8,t<=1.7);
+  bus(p,drive-DOOR,-1,t>1.7,drive/12,t<=1.7);
   puddle(p,72,3,t,29);
   if(t>1.7){
     const kick=Math.sin(Math.PI*clamp((t-2.05)/.55));

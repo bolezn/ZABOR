@@ -1,6 +1,6 @@
 import { boss2 } from './boss2.js';
 import { pixelCanvas } from './pixel.js';
-import { bus } from './street-art.js';
+import { bus } from './bus.js';
 import { makeBarrel } from './barrel.js';
 import { boss1 } from './boss1.js';
 import { plane } from './aircraft.js';
@@ -14,7 +14,7 @@ function medal(p,color){
 
 export function busBadge(p){
   medal(p,'#8a4461');
-  const img=pixelCanvas(192,96);
+  const img=pixelCanvas(240,96);
   bus(img,3,86,false,0);
   p.rect('#281b32',32,14,30,11);
   p.ctx.drawImage(img.canvas,31,12,32,16);

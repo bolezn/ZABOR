@@ -1,9 +1,10 @@
+import {bus,DOOR} from './bus.js';
 import { vignette } from './light.js';
 import { pixelCanvas } from './pixel.js';
 import { town } from './town.js';
 import { runner, defeat } from './hero.js';
 import { dog, scooter, puddle, splash } from './runners.js';
-import { ink, letters, shelter, bus, DOOR, light } from './street-art.js';
+import { ink, letters, shelter, light } from './street-art.js';
 import { INTRO, FINISH, RUN, SPEED, height, travel, obstacle, clamp } from './race.js';
 
 const heart=['..###..###..','.#####.####.','############','############','.##########.','..########..','...######...','....####....','.....##.....'];
@@ -120,12 +121,12 @@ export function makeScene(canvas,preview=false) {
     const hero=preview?66:Math.round(w*.214);
     const p=view;
     city(p,g,scroll,t);
-    const goal=hero+Math.min(w*.33,149);
+    const goal=Math.max(DOOR+4,hero+Math.min(w*.33,149));
     const stop=goal+(RUN*SPEED-scroll);
     if(t<8) {
       shelter(p,hero-22-scroll,g-9);
       const drive=Math.max(0,t-1.42)**2*39;
-      bus(p,hero+83-scroll+drive,g-26,t<1.18,drive/11);
+      bus(p,Math.min(hero+83,w-239)-scroll+drive,g-26,t<1.18,drive/11);
     }
     if(stop<w+210){
       const departure=state.lives?Math.max(0,end-2.65)**2*9:Math.max(0,end+.06)**2*59;
